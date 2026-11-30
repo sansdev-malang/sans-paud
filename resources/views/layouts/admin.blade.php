@@ -41,6 +41,8 @@
                     'students.index' => 'Data Siswa',
                     'student-archives.index' => 'Arsip Murid',
                     'student-attendances.index' => 'Absensi Murid',
+                    'student-permits.index' => 'Izin Siswa Digital',
+                    'digital-pickups.index' => 'Digital Pickup',
                     'student-ddtk.index' => 'DDTK & SDIDTK',
                     'classroom-journals.index' => 'Jurnal Kelas',
                     'guest-books.index' => 'Buku Tamu',
