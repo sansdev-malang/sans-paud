@@ -130,6 +130,12 @@ Route::middleware(['auth', 'verified', 'role:super_admin,admin_sd,admin_paud,adm
     Route::get('classroom-journals/download-pdf', [\App\Http\Controllers\ClassroomJournalController::class, 'downloadPdf'])->name('classroom-journals.download.pdf');
     Route::get('classroom-journals/print', [\App\Http\Controllers\ClassroomJournalController::class, 'print'])->name('classroom-journals.print');
     Route::get('/jurnal-kelas', fn() => redirect()->route('classroom-journals.index'))->name('jurnal-kelas');
+
+    // Narasi & Umpan Balik Mingguan PAUD (2-Arah dengan Portal Wali Murid)
+    Route::get('weekly-feedbacks', [\App\Http\Controllers\StudentWeeklyFeedbackController::class, 'index'])->name('weekly-feedbacks.index');
+    Route::post('weekly-feedbacks', [\App\Http\Controllers\StudentWeeklyFeedbackController::class, 'store'])->name('weekly-feedbacks.store');
+    Route::post('weekly-feedbacks/{id}/reply', [\App\Http\Controllers\StudentWeeklyFeedbackController::class, 'reply'])->name('weekly-feedbacks.reply');
+    Route::delete('weekly-feedbacks/{id}', [\App\Http\Controllers\StudentWeeklyFeedbackController::class, 'destroy'])->name('weekly-feedbacks.destroy');
 });
 
 // Modul Buku Tamu (Admin PAUD, Kepala Sekolah, Waka, & Super Admin)
@@ -171,6 +177,14 @@ Route::middleware(['auth', 'verified', 'role:super_admin,admin_sd,admin_paud,adm
     Route::post('digital-pickups/{id}/reset-status', [\App\Http\Controllers\DigitalPickupController::class, 'resetStatus'])->name('digital-pickups.reset-status');
     Route::post('digital-pickups/{id}/cancel', [\App\Http\Controllers\DigitalPickupController::class, 'cancel'])->name('digital-pickups.cancel');
     Route::post('digital-pickups/toggle-speaker', [\App\Http\Controllers\DigitalPickupController::class, 'toggleSpeaker'])->name('digital-pickups.toggle-speaker');
+
+    // Pengumuman Wali Murid (Portal Orang Tua)
+    Route::get('parent-announcements', [\App\Http\Controllers\ParentAnnouncementController::class, 'index'])->name('parent-announcements.index');
+    Route::post('parent-announcements', [\App\Http\Controllers\ParentAnnouncementController::class, 'store'])->name('parent-announcements.store');
+    Route::put('parent-announcements/{id}', [\App\Http\Controllers\ParentAnnouncementController::class, 'update'])->name('parent-announcements.update');
+    Route::post('parent-announcements/{id}/toggle', [\App\Http\Controllers\ParentAnnouncementController::class, 'toggle'])->name('parent-announcements.toggle');
+    Route::delete('parent-announcements/{id}', [\App\Http\Controllers\ParentAnnouncementController::class, 'destroy'])->name('parent-announcements.destroy');
+    Route::get('parent-announcements/{id}/download', [\App\Http\Controllers\ParentAnnouncementController::class, 'download'])->name('parent-announcements.download');
 
     // Arsip Murid (Dokumen Legalitas & Kelengkapan Berkas Siswa)
     Route::get('student-archives', [\App\Http\Controllers\StudentArchiveController::class, 'index'])->name('student-archives.index');
