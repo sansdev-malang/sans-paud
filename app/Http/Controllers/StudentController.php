@@ -1071,6 +1071,7 @@ class StudentController extends Controller
                 'students/photos',
                 'photo_' . time()
             );
+            $this->mirrorMediaToParentPortal($validated['student_photo_url']);
         }
 
         // Process document files upload
@@ -1107,6 +1108,8 @@ class StudentController extends Controller
                 'notes' => 'Pendaftaran Murid Baru',
             ]);
         }
+
+        $this->syncStudentToParentPortal($student);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
@@ -1344,6 +1347,7 @@ class StudentController extends Controller
                 'students/photos',
                 'photo_' . $student->id . '_' . time()
             );
+            $this->mirrorMediaToParentPortal($validated['student_photo_url']);
         }
 
         // Process document files upload
@@ -1395,30 +1399,7 @@ class StudentController extends Controller
         }
 
         // Sinkronisasi 2-arah ke Portal Wali Murid (sans_parent)
-        try {
-            if (!empty($student->nis)) {
-                $classroomName = Classroom::find($student->classroom_id)?->name;
-                \Illuminate\Support\Facades\DB::connection('sans_parent')->table('students')
-                    ->where('nis', $student->nis)
-                    ->update(array_filter([
-                        'name' => $student->full_name,
-                        'nickname' => $student->nickname,
-                        'nisn' => $student->nisn,
-                        'no_kk' => $student->no_kk,
-                        'gender' => in_array($student->gender, ['L', 'Laki-laki', 'Male']) ? 'L' : 'P',
-                        'birth_date' => $student->birth_date,
-                        'birth_place' => $student->birth_place,
-                        'status' => $student->status,
-                        'classroom' => $classroomName,
-                        'parent_name' => $student->father_name ?: ($student->mother_name ?: $student->guardian_name),
-                        'parent_phone' => $student->parent_phone ?: ($student->father_phone ?: $student->mother_phone),
-                        'photo_url' => !empty($student->student_photo) ? ('/storage/' . ltrim($student->student_photo, '/')) : null,
-                        'updated_at' => now(),
-                    ], fn($val) => $val !== null));
-            }
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        $this->syncStudentToParentPortal($student);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
@@ -1430,6 +1411,94 @@ class StudentController extends Controller
 
         return redirect()->route('students.show', $student->id)
             ->with('success', "Data murid {$student->full_name} berhasil diperbarui.");
+    }
+
+    /**
+     * Salin file foto murid yang diunggah di SIM PAUD ke storage Portal Wali Murid (sans-parent).
+     */
+    private function mirrorMediaToParentPortal(?string $mediaUrl): void
+    {
+        if (empty($mediaUrl) || filter_var($mediaUrl, FILTER_VALIDATE_URL)) {
+            return;
+        }
+
+        try {
+            $rel = ltrim((string) preg_replace('#^/?storage/#', '', ltrim($mediaUrl, '/')), '/');
+            if ($rel === '' || str_contains($rel, '..')) {
+                return;
+            }
+
+            $src = storage_path('app/public/' . $rel);
+            $destRoot = base_path('../sans-parent/storage/app/public');
+            if (! is_file($src) || ! is_dir($destRoot)) {
+                return;
+            }
+
+            $dest = $destRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+            if (! is_dir(dirname($dest))) {
+                @mkdir(dirname($dest), 0775, true);
+            }
+            @copy($src, $dest);
+        } catch (\Throwable) {
+        }
+    }
+
+    /**
+     * Sinkronisasi 2-arah biodata, rombel, foto, dan status murid PAUD ke Portal Wali Murid (sans_parent).
+     */
+    private function syncStudentToParentPortal(Student $student): void
+    {
+        try {
+            if (empty($student->nis)) {
+                return;
+            }
+
+            $classroom = $student->classroom_id ? Classroom::find($student->classroom_id) : null;
+            $rawStatus = strtolower(trim((string) $student->status));
+            $normalizedStatus = match (true) {
+                in_array($rawStatus, ['lulus', 'graduated', 'alumni'], true) => 'graduated',
+                in_array($rawStatus, ['mutasi', 'mutasi_keluar', 'keluar', 'drop_out', 'nonaktif', 'non_aktif'], true) => 'moved',
+                default => 'active',
+            };
+
+            $photoRaw = $student->student_photo_url ?? null;
+            $normalizedPhoto = null;
+            if (! empty($photoRaw)) {
+                $normalizedPhoto = filter_var($photoRaw, FILTER_VALIDATE_URL)
+                    ? $photoRaw
+                    : ('/storage/' . ltrim((string) preg_replace('#^/?storage/#', '', ltrim((string) $photoRaw, '/')), '/'));
+                $this->mirrorMediaToParentPortal($normalizedPhoto);
+            }
+
+            $syncPayload = array_filter([
+                'name' => $student->full_name,
+                'nickname' => $student->nickname,
+                'nisn' => $student->nisn,
+                'nik' => $student->nik,
+                'no_kk' => $student->no_kk,
+                'gender' => in_array($student->gender, ['L', 'Laki-laki', 'Male']) ? 'L' : 'P',
+                'birth_date' => $student->birth_date,
+                'birth_place' => $student->birth_place,
+                'status' => $normalizedStatus,
+                'classroom' => $classroom?->name,
+                'sub_unit' => $classroom?->sub_unit ?: $student->sub_unit,
+                'academic_year' => $student->academic_year_id
+                    ? \Illuminate\Support\Facades\DB::table('academic_years')->where('id', $student->academic_year_id)->value('name')
+                    : null,
+                'parent_name' => $student->father_name ?: ($student->mother_name ?: $student->guardian_name),
+                'parent_phone' => $student->parent_phone ?: ($student->father_phone ?: $student->mother_phone),
+                'photo_url' => $normalizedPhoto,
+                'graduated_at' => $normalizedStatus === 'graduated' ? ($student->updated_at ?? now()) : null,
+                'updated_at' => now(),
+            ], fn($val, $key) => $val !== null || ($key === 'graduated_at' && $normalizedStatus === 'active'), ARRAY_FILTER_USE_BOTH);
+
+            \Illuminate\Support\Facades\DB::connection('sans_parent')->table('students')
+                ->where('unit', 'paud')
+                ->where('nis', $student->nis)
+                ->update($syncPayload);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /**
