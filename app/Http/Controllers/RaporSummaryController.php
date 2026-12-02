@@ -164,7 +164,47 @@ class RaporSummaryController extends Controller
             'completed_count' => 0,
         ];
 
-        $studentData = collect($students)->map(function ($student) use ($narratives, $attendances, $raporUrl, $selectedClassroom, $selectedYear, $selectedSemester, &$stats) {
+        // Ambil data konfirmasi rapor dari SAANS Parent (sinkronisasi status konfirmasi wali murid)
+        $confirmationsByUnitId = collect();
+        $confirmationsByNis = collect();
+        if ($selectedClassroom && $selectedYear && count($students) > 0) {
+            try {
+                $reportKey = 'reguler';
+                if (($selectedClassroom->jenjang_id ?? null) == 3 || strtoupper($selectedClassroom->sub_unit ?? '') === 'DAYCARE') {
+                    $reportKey = 'daycare';
+                } elseif (($selectedClassroom->jenjang_id ?? null) == 4 || strtoupper($selectedClassroom->sub_unit ?? '') === 'TPQ') {
+                    $reportKey = 'tpq';
+                }
+
+                $semAliases = match ($selectedSemester) {
+                    'PTS-1' => ['PTS-1', 'tengah_ganjil'],
+                    'PAS-1' => ['PAS-1', 'ganjil'],
+                    'PTS-2' => ['PTS-2', 'tengah_genap'],
+                    'PAT-2' => ['PAT-2', 'genap'],
+                    default => [$selectedSemester],
+                };
+
+                $rawConfirmations = DB::connection('sans_parent')
+                    ->table('report_confirmations as rc')
+                    ->join('students as s', 's.id', '=', 'rc.student_id')
+                    ->where('s.unit', 'paud')
+                    ->where('rc.academic_year', $selectedYear->name)
+                    ->whereIn('rc.semester', $semAliases)
+                    ->where('rc.report_key', $reportKey)
+                    ->whereNotNull('rc.confirmed_at')
+                    ->select('s.unit_student_id', 's.nis', 'rc.confirmed_at')
+                    ->orderByDesc('rc.confirmed_at')
+                    ->get();
+
+                $confirmationsByUnitId = $rawConfirmations->filter(fn ($c) => ! empty($c->unit_student_id))->keyBy('unit_student_id');
+                $confirmationsByNis = $rawConfirmations->filter(fn ($c) => ! empty($c->nis))->keyBy('nis');
+            } catch (\Throwable $e) {
+                $confirmationsByUnitId = collect();
+                $confirmationsByNis = collect();
+            }
+        }
+
+        $studentData = collect($students)->map(function ($student) use ($narratives, $attendances, $confirmationsByUnitId, $confirmationsByNis, $raporUrl, $selectedClassroom, $selectedYear, $selectedSemester, &$stats) {
             $narrative = $narratives->get($student->id);
             $attendance = $attendances->get($student->id);
 
@@ -203,6 +243,13 @@ class RaporSummaryController extends Controller
             $printUrl = "{$raporUrl}/reports/print/{$student->id}?classroom_id={$selectedClassroom?->id}&semester={$selectedSemester}&academic_year_id={$selectedYear?->id}";
             $editUrl = "{$raporUrl}/paud?student_id={$student->id}&classroom_id={$selectedClassroom?->id}&semester={$selectedSemester}";
 
+            $confirmation = $confirmationsByUnitId->get($student->id)
+                ?? (! empty($student->nis) ? $confirmationsByNis->get($student->nis) : null);
+            $isConfirmed = ($status === 'approved') && ($confirmation !== null);
+            $confirmedAtFormatted = ($isConfirmed && ! empty($confirmation->confirmed_at))
+                ? \Carbon\Carbon::parse($confirmation->confirmed_at)->translatedFormat('d M Y, H:i') . ' WIB'
+                : null;
+
             return (object) [
                 'id' => $student->id,
                 'nis' => $student->nis ?? '-',
@@ -210,6 +257,8 @@ class RaporSummaryController extends Controller
                 'full_name' => $student->full_name,
                 'gender' => $student->gender ?? 'L',
                 'status' => $status,
+                'is_confirmed' => $isConfirmed,
+                'confirmed_at' => $confirmedAtFormatted,
                 'review_notes' => $narrative?->review_notes ?? null,
                 'has_narrative' => $hasNarrative,
                 'has_growth' => $hasGrowth,

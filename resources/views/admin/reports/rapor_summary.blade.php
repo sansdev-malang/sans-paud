@@ -195,6 +195,7 @@
                             <th class="w-56 lg:w-64 px-4 py-3.5 text-left">Peserta Didik</th>
                             <th class="w-44 px-4 py-3.5 text-left">Kelengkapan Data</th>
                             <th class="w-48 sm:w-56 px-4 py-3.5 text-center">Status Rapor</th>
+                            <th class="w-40 px-4 py-3.5 text-center">Status Konfirmasi</th>
                             <th class="w-48 sm:w-52 px-4 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -304,7 +305,18 @@
                                 </div>
                             </td>
 
-                            <!-- 6. Aksi (Hanya Menampilkan Data & Cetak Rapor) -->
+                            <!-- 6. Status Konfirmasi Wali Murid -->
+                            <td class="px-4 py-3.5 text-center">
+                                @if($student->status === 'approved' && ($student->is_confirmed ?? false))
+                                <div class="inline-flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400 text-xs whitespace-nowrap"
+                                    @if(!empty($student->confirmed_at)) title="Dikonfirmasi wali murid pada {{ $student->confirmed_at }}" @endif>
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                                    <span>Terkonfirmasi</span>
+                                </div>
+                                @endif
+                            </td>
+
+                            <!-- 7. Aksi (Hanya Menampilkan Data & Cetak Rapor) -->
                             <td class="px-4 py-3.5 text-right">
                                 <div class="inline-flex items-center justify-end gap-1.5">
                                     @if($student->status !== 'belum_diisi')
@@ -333,7 +345,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-slate-400">
+                            <td colspan="7" class="py-12 text-center text-slate-400">
                                 <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-slate-600"></i>
                                 <p class="text-xs font-medium">Tidak ada data murid pada kelompok belajar ini.</p>
                             </td>
