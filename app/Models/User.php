@@ -61,6 +61,12 @@ class User extends Authenticatable
         if ($this->hasRole('waka')) {
             return 'Wakil Kepala Sekolah';
         }
+        if ($this->hasRole('pimpinan')) {
+            return 'Pimpinan Yayasan';
+        }
+        if ($this->hasRole('manajemen')) {
+            return 'Manajemen Yayasan';
+        }
 
         if ($this->employee_id) {
             return \Illuminate\Support\Facades\Cache::remember('user_role_display_' . $this->id, 60, function () {
@@ -105,6 +111,11 @@ class User extends Authenticatable
     public function isExecutive(): bool
     {
         return in_array($this->role, ['kepala_sekolah', 'waka']);
+    }
+
+    public function canAccessPortalPimpinan(): bool
+    {
+        return in_array($this->role, ['pimpinan', 'kepala_sekolah', 'waka', 'manajemen']);
     }
 
     /**

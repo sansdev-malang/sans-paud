@@ -1017,6 +1017,8 @@ class StudentController extends Controller
             if (!empty($fd['environment']['dusun']) && empty($validated['dusun'])) $validated['dusun'] = $fd['environment']['dusun'];
         }
 
+        $this->normalizeSpecialNeedsFields($validated);
+
         if (empty($validated['parent_phone'])) {
             $validated['parent_phone'] = $validated['father_phone'] ?? $validated['mother_phone'] ?? $validated['guardian_phone'] ?? null;
         }
@@ -1291,6 +1293,8 @@ class StudentController extends Controller
             if (!empty($fd['guardian']['relation']) && empty($validated['guardian_relation'])) $validated['guardian_relation'] = $fd['guardian']['relation'];
             if (!empty($fd['environment']['dusun']) && empty($validated['dusun'])) $validated['dusun'] = $fd['environment']['dusun'];
         }
+
+        $this->normalizeSpecialNeedsFields($validated);
 
         if (empty($validated['parent_phone'])) {
             $validated['parent_phone'] = $validated['father_phone'] ?? $validated['mother_phone'] ?? $validated['guardian_phone'] ?? $student->parent_phone;
@@ -3708,6 +3712,21 @@ class StudentController extends Controller
         }
 
         return redirect()->route('students.index')->with('success', $msg);
+    }
+
+    /**
+     * Kosongkan detail kebutuhan khusus jika status berkebutuhan khusus diset Reguler / Tidak.
+     */
+    protected function normalizeSpecialNeedsFields(array &$validated): void
+    {
+        if (!array_key_exists('special_needs', $validated)) {
+            return;
+        }
+
+        $snVal = trim((string) ($validated['special_needs'] ?? ''));
+        if ($snVal === '' || (stripos($snVal, 'ya') === false && stripos($snVal, '02') === false && stripos($snVal, 'pdbk') === false)) {
+            $validated['special_needs_detail'] = null;
+        }
     }
 }
 
