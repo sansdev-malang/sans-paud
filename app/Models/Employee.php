@@ -126,6 +126,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeDiploma::class);
     }
 
+    public function employeeDocuments(): HasMany
+    {
+        return $this->hasMany(EmployeeDocument::class);
+    }
+
     public function classrooms(): HasMany
     {
         return $this->hasMany(Classroom::class, 'homeroom_teacher_id');
