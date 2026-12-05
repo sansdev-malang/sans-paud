@@ -858,9 +858,7 @@ class StudentController extends Controller
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
-        // Normalize empty string foreign keys / dates / numbers to null
-        $input = $request->all();
-        $nullableKeys = [
+        $this->normalizeNullableStudentRequest($request, [
             'jenjang_id', 'class_level_id', 'classroom_id', 'academic_year_id', 'daycare_classroom_id', 'tpq_classroom_id',
             'nis', 'nisn', 'nik', 'no_kk', 'no_akta', 'citizenship', 'birth_date', 'notes', 'parent_phone', 'parent_email',
             'father_name', 'father_phone', 'father_job', 'mother_name', 'mother_phone', 'mother_job', 'guardian_name', 'guardian_phone',
@@ -868,13 +866,7 @@ class StudentController extends Controller
             'living_with', 'transportation', 'child_order', 'siblings_count', 'blood_type', 'special_needs', 'special_needs_detail',
             'height', 'weight', 'head_circumference', 'arm_circumference', 'distance_to_school', 'travel_time_minutes',
             'pin_access', 'guardian_title_prefix', 'guardian_title_suffix'
-        ];
-        foreach ($nullableKeys as $k) {
-            if (isset($input[$k]) && ($input[$k] === '' || $input[$k] === 'null')) {
-                $input[$k] = null;
-            }
-        }
-        $request->merge($input);
+        ]);
 
         $validated = $request->validate([
             'nis' => 'nullable|string|max:50|unique:students,nis',
@@ -1132,9 +1124,7 @@ class StudentController extends Controller
     {
         $student = Student::findOrFail($id);
 
-        // Normalize empty string foreign keys / dates / numbers to null
-        $input = $request->all();
-        $nullableKeys = [
+        $this->normalizeNullableStudentRequest($request, [
             'jenjang_id', 'class_level_id', 'classroom_id', 'academic_year_id', 'daycare_classroom_id', 'tpq_classroom_id',
             'nis', 'nisn', 'nik', 'no_kk', 'no_akta', 'citizenship', 'birth_date', 'notes', 'parent_phone', 'parent_email',
             'father_name', 'father_phone', 'father_job', 'father_nik', 'father_birth_place', 'father_birth_date', 'father_education', 'father_company', 'father_income', 'father_title_prefix', 'father_title_suffix',
@@ -1146,13 +1136,7 @@ class StudentController extends Controller
             'living_with', 'transportation', 'child_order', 'siblings_count', 'blood_type', 'special_needs', 'special_needs_detail',
             'height', 'weight', 'head_circumference', 'arm_circumference', 'distance_to_school', 'travel_time_minutes',
             'pin_access', 'guardian_title_prefix', 'guardian_title_suffix'
-        ];
-        foreach ($nullableKeys as $k) {
-            if (isset($input[$k]) && ($input[$k] === '' || $input[$k] === 'null')) {
-                $input[$k] = null;
-            }
-        }
-        $request->merge($input);
+        ]);
 
         $validated = $request->validate([
             'nis' => 'nullable|string|max:50|unique:students,nis,' . $student->id,
@@ -3712,6 +3696,32 @@ class StudentController extends Controller
         }
 
         return redirect()->route('students.index')->with('success', $msg);
+    }
+
+    /**
+     * Normalize empty string and legacy placeholder values ("-", "N/A", "0000-00-00", etc.) to null before validation.
+     */
+    protected function normalizeNullableStudentRequest(Request $request, array $nullableKeys): void
+    {
+        $placeholders = ['', '-', '--', '---', 'n/a', 'na', 'tidak ada', 'kosong', 'none', 'null', 'nil', 'belum ada', '0000-00-00'];
+        $numericAndDateKeys = [
+            'birth_date', 'father_birth_date', 'mother_birth_date', 'guardian_birth_date', 'enrolled_date',
+            'child_order', 'siblings_count', 'height', 'weight', 'head_circumference', 'arm_circumference', 'travel_time_minutes',
+        ];
+        $input = $request->all();
+        foreach ($nullableKeys as $k) {
+            if (! array_key_exists($k, $input) || $input[$k] === null || is_array($input[$k])) {
+                continue;
+            }
+            $trimmed = trim((string) $input[$k]);
+            $lower = mb_strtolower($trimmed);
+            if ($trimmed === '' || $lower === 'null') {
+                $input[$k] = null;
+            } elseif (in_array($k, $numericAndDateKeys, true) && in_array($lower, $placeholders, true)) {
+                $input[$k] = null;
+            }
+        }
+        $request->merge($input);
     }
 
     /**
