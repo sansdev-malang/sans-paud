@@ -51,8 +51,14 @@
                             @endif
                         </p>
                         <p>{{ $permit->reason }}</p>
-                        @if($permit->attachment_path)
-                            <a href="{{ asset('storage/' . $permit->attachment_path) }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#009846] pt-1">
+                        @php
+                            $rawPermitAtt = trim((string) ($permit->attachment_path ?? ''));
+                            $permitAttUrl = $rawPermitAtt !== ''
+                                ? (preg_match('#^https?://#i', $rawPermitAtt) ? $rawPermitAtt : (str_starts_with(ltrim($rawPermitAtt, '/'), 'storage/') ? '/' . ltrim($rawPermitAtt, '/') : '/storage/' . ltrim($rawPermitAtt, '/')))
+                                : null;
+                        @endphp
+                        @if($permitAttUrl)
+                            <a href="{{ $permitAttUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#009846] pt-1">
                                 <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Lihat Lampiran
                             </a>
                         @endif

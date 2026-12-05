@@ -48,6 +48,29 @@
                         <p class="text-xs text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-950 p-3 rounded-2xl border border-slate-100 dark:border-zinc-800">{{ $leave->reason }}</p>
                     @endif
 
+                    @php
+                        $rawAtt = trim((string) ($leave->attachment ?? ''));
+                        $attUrl = $rawAtt !== ''
+                            ? (preg_match('#^https?://#i', $rawAtt) ? $rawAtt : (str_starts_with(ltrim($rawAtt, '/'), 'storage/') ? '/' . ltrim($rawAtt, '/') : '/storage/' . ltrim($rawAtt, '/')))
+                            : null;
+                        $isImageAtt = $attUrl && preg_match('/\.(jpe?g|png|webp|gif)(\?.*)?$/i', $attUrl);
+                    @endphp
+                    @if($attUrl)
+                        <div class="space-y-2">
+                            @if($isImageAtt)
+                                <a href="{{ $attUrl }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950">
+                                    <img src="{{ $attUrl }}" alt="Lampiran Izin" loading="lazy" class="w-full max-h-44 object-cover">
+                                </a>
+                            @endif
+                            <a href="{{ $attUrl }}" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#009846]/10 text-[#009846] dark:bg-emerald-950/50 dark:text-emerald-400 border border-[#009846]/20 text-[11px] font-extrabold active:scale-95 transition-transform">
+                                <i data-lucide="paperclip" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Lihat Lampiran</span>
+                                <i data-lucide="external-link" class="w-3 h-3 shrink-0 opacity-75"></i>
+                            </a>
+                        </div>
+                    @endif
+
                     @if($leave->status === 'Pending')
                         <form method="POST" action="{{ route('my-leaves.destroy', $leave->id) }}">
                             @csrf
