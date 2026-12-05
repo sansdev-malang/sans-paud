@@ -2,12 +2,27 @@
     $firstReport = $reports->first();
     $dailyDetails = $firstReport['daily_details'] ?? [];
     $empName = $firstReport['employee']['name'] ?? auth()->user()->name;
-    $hadirCount = collect($dailyDetails)->where('status', 'Hadir')->count();
-    $lateCount = collect($dailyDetails)->where('is_late', true)->count();
-    $bonusTotal = $firstReport['total_bonus_nominal'] ?? 0;
+
+    $cutoffDateVal = (int) \App\Models\Setting::get('payroll_cutoff_date', 26);
+    $selectedMonth = \Carbon\Carbon::parse(($month ?? date('Y-m')) . '-01');
+    $cutOffStart = isset($startDate)
+        ? \Carbon\Carbon::parse($startDate)->format('Y-m-d')
+        : $selectedMonth->copy()->subMonthNoOverflow()->setDay($cutoffDateVal + 1)->format('Y-m-d');
+    $cutOffEnd = isset($endDate)
+        ? \Carbon\Carbon::parse($endDate)->format('Y-m-d')
+        : $selectedMonth->copy()->setDay($cutoffDateVal)->format('Y-m-d');
+
+    $cutoffDetails = collect($dailyDetails)
+        ->filter(fn ($det, $dDate) => $dDate >= $cutOffStart && $dDate <= $cutOffEnd)
+        ->sortKeysDesc();
+
+    $hadirCount = $cutoffDetails->filter(fn ($det) => in_array($det['status'] ?? '', ['Hadir', 'Reward Libur'], true) || !empty($det['is_reward']))->count();
+    $lateCount = $cutoffDetails->filter(fn ($det) => !empty($det['is_late']))->count();
+    $bonusFromDetails = (float) $cutoffDetails->sum(fn ($det) => (float) ($det['calculated_bonus'] ?? 0));
+    $bonusTotal = $bonusFromDetails > 0 ? $bonusFromDetails : (float) ($firstReport['total_bonus_nominal'] ?? 0);
 @endphp
 
-<x-mobile-layout :title="'Kehadiran Saya'" :subtitle="$empName . ' • ' . \Carbon\Carbon::parse($startDate)->translatedFormat('d M') . '–' . \Carbon\Carbon::parse($endDate)->translatedFormat('d M')">
+<x-mobile-layout :title="'Kehadiran Saya'" :subtitle="$empName . ' • ' . \Carbon\Carbon::parse($cutOffStart)->translatedFormat('d M') . '–' . \Carbon\Carbon::parse($cutOffEnd)->translatedFormat('d M')">
     <div class="p-4 space-y-4">
 
         <!-- SUMMARY HERO -->
@@ -34,15 +49,15 @@
                    class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold text-slate-800 dark:text-white">
         </form>
 
-        <!-- DAILY LOGS -->
+        <!-- DAILY LOGS (SESUAI PERIODE CUT-OFF SAJA) -->
         <div class="space-y-2.5">
-            @forelse(collect($dailyDetails)->sortKeysDesc() as $dDate => $det)
+            @forelse($cutoffDetails as $dDate => $det)
                 @php
                     $st = $det['status'] ?? '-';
                     $stColor = match($st) {
-                        'Hadir' => 'bg-emerald-100 text-[#009846] dark:bg-emerald-950/60 dark:text-emerald-400',
-                        'Cuti/Izin' => 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
-                        'Alpa' => 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
+                        'Hadir', 'Reward Libur' => 'bg-emerald-100 text-[#009846] dark:bg-emerald-950/60 dark:text-emerald-400',
+                        'Cuti/Izin', 'Izin', 'Sakit', 'Cuti' => 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
+                        'Alpa', 'Alfa', 'Absent' => 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
                         default => 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300',
                     };
                 @endphp

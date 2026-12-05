@@ -220,7 +220,9 @@
                                                  title="Klik untuk perbesar foto"
                                                  class="w-7 h-7 rounded-full object-cover shrink-0 border border-slate-200/50 dark:border-slate-800/40 cursor-pointer hover:ring-2 hover:ring-indigo-500 transition-all">
                                         @else
-                                            <div class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-[10px] font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                                            <div @click='selectedEmp = @json($empData); showEmpDetailModal = true'
+                                                 title="Lihat profil pegawai"
+                                                 class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-[10px] font-bold text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer hover:ring-2 hover:ring-indigo-500 transition-all">
                                                 {{ strtoupper(substr($employee->raw_name, 0, 2)) }}
                                             </div>
                                         @endif
