@@ -80,6 +80,51 @@
                     </div>
                 </div>
             </section>
+
+            <!-- ABSENSI HARI INI (MASUK & PULANG) -->
+            @php
+                $todayIn = $myTodayAttendance['check_in'] ?? null;
+                $todayOut = $myTodayAttendance['check_out'] ?? null;
+                $todayAttStatus = $myTodayAttendance['status'] ?? ($todayIn ? 'Hadir' : 'Belum Absen');
+                $statusBadgeClass = match (true) {
+                    in_array($todayAttStatus, ['Hadir', 'Present']) => 'bg-emerald-100 text-[#009846] dark:bg-emerald-950/60 dark:text-emerald-400',
+                    $todayAttStatus === 'Late' || str_contains(strtolower((string) $todayAttStatus), 'terlambat') => 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+                    in_array($todayAttStatus, ['Izin', 'Sakit', 'Cuti', 'Cuti Tahunan', 'Cuti Melahirkan']) => 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
+                    default => 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300',
+                };
+            @endphp
+            <section class="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-4 shadow-2xs space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Absensi Hari Ini</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold {{ $statusBadgeClass }}">
+                        {{ $todayAttStatus }}
+                    </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-[#009846]/12 text-[#009846] dark:text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="log-in" class="w-4 h-4"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold text-slate-400 dark:text-zinc-500">Absen Masuk</span>
+                            <span class="block text-sm font-extrabold font-mono {{ $todayIn ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-zinc-500' }}">
+                                {{ $todayIn ? $todayIn . ' WIB' : '--:--' }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold text-slate-400 dark:text-zinc-500">Absen Pulang</span>
+                            <span class="block text-sm font-extrabold font-mono {{ $todayOut ? 'text-slate-900 dark:text-white' : 'text-slate-400 dark:text-zinc-500' }}">
+                                {{ $todayOut ? $todayOut . ' WIB' : '--:--' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
         @endif
 
         <!-- QUICK LAUNCHER GRID (ROLE-AWARE) -->
@@ -197,25 +242,6 @@
                     </div>
                 </div>
                 <a href="{{ route('picket-schedules.index') }}" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-[11px] font-bold shrink-0">Detail</a>
-            </section>
-        @endif
-
-        @if(!$isAdmin && !empty($myActiveShifts))
-            <section class="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-4 shadow-2xs space-y-2.5">
-                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Shift Kerja Aktif</h2>
-                <div class="space-y-2">
-                    @foreach($myActiveShifts as $shift)
-                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="text-xs font-extrabold text-slate-900 dark:text-white truncate">{{ $shift['name'] ?? 'Shift' }}</p>
-                                <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">{{ $shift['schedule'] ?? ($shift['description'] ?? 'Jadwal aktif') }}</p>
-                            </div>
-                            @if(!empty($shift['short_code']))
-                                <span class="px-2.5 py-1 rounded-xl bg-[#009846]/12 text-[#009846] dark:text-emerald-400 text-[10px] font-extrabold shrink-0">{{ $shift['short_code'] }}</span>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
             </section>
         @endif
 

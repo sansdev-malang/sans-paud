@@ -582,6 +582,33 @@ class DashboardController extends Controller
 
         $myActiveShifts = $myReport['active_shifts'] ?? [];
 
+        $todayKey = now()->toDateString();
+        $todayEntry = $dailyDetails[$todayKey] ?? [];
+        $todayCheckIn = !empty($todayEntry['check_in']) && $todayEntry['check_in'] !== '-'
+            ? substr((string) $todayEntry['check_in'], 0, 5)
+            : null;
+        $todayCheckOut = !empty($todayEntry['check_out']) && $todayEntry['check_out'] !== '-'
+            ? substr((string) $todayEntry['check_out'], 0, 5)
+            : null;
+        $todayStatus = $todayEntry['status'] ?? null;
+
+        if ((!$todayCheckIn || !$todayCheckOut) && $user->employee_id) {
+            $localTodayAtt = \App\Models\Attendance::where('employee_id', $user->employee_id)
+                ->whereDate('date', $todayKey)
+                ->first();
+            if ($localTodayAtt) {
+                $todayCheckIn = $todayCheckIn ?: ($localTodayAtt->clock_in ? substr((string) $localTodayAtt->clock_in, 0, 5) : null);
+                $todayCheckOut = $todayCheckOut ?: ($localTodayAtt->clock_out ? substr((string) $localTodayAtt->clock_out, 0, 5) : null);
+                $todayStatus = $todayStatus ?: ($localTodayAtt->status ?? ($todayCheckIn ? 'Hadir' : null));
+            }
+        }
+
+        $myTodayAttendance = [
+            'check_in' => $todayCheckIn,
+            'check_out' => $todayCheckOut,
+            'status' => $todayStatus,
+        ];
+
         // Fetch picket schedules for employee
         $myPicketSchedules = collect();
         $myPicketToday = null;
@@ -860,6 +887,7 @@ class DashboardController extends Controller
             'chartPoints',
             'totalLateDays',
             'myActiveShifts',
+            'myTodayAttendance',
             'myCalendarDays',
             'myPicketSchedules',
             'myPicketToday',
