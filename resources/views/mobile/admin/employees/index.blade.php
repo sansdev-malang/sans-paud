@@ -1,5 +1,11 @@
 <x-mobile-layout :title="'Data Pegawai'" :subtitle="$totalPegawai . ' pegawai aktif'">
-    <div class="p-4 space-y-4">
+    <div class="p-4 space-y-4" x-data="{
+        previewPhoto: null,
+        openPhotoPreview(url, name = 'Pegawai', meta = '') {
+            if (!url) return;
+            this.previewPhoto = { url, name, meta };
+        }
+    }">
 
         <!-- HERO STATS -->
         <section class="rounded-3xl bg-gradient-to-br from-[#009846] via-emerald-600 to-teal-700 text-white p-4 shadow-lg shadow-[#009846]/20 grid grid-cols-4 gap-2 text-center">
@@ -35,12 +41,31 @@
         <!-- LIST -->
         <div class="space-y-2.5">
             @forelse($employees as $emp)
+                @php
+                    $rawEmpPhoto = trim((string) ($emp->photo ?? ''));
+                    $empPhotoUrl = $rawEmpPhoto !== ''
+                        ? (preg_match('#^https?://#i', $rawEmpPhoto)
+                            ? $rawEmpPhoto
+                            : (str_contains($rawEmpPhoto, 'photos/')
+                                ? '/storage/' . ltrim($rawEmpPhoto, '/')
+                                : '/storage/photos/' . ltrim($rawEmpPhoto, '/')))
+                        : null;
+                @endphp
                 <div class="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-4 shadow-2xs space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-2xl bg-[#009846]/12 text-[#009846] font-extrabold text-xs flex items-center justify-center shrink-0">
-                                {{ strtoupper(substr($emp->name, 0, 2)) }}
-                            </div>
+                            @if($empPhotoUrl)
+                                <button type="button"
+                                        @click="openPhotoPreview(@js($empPhotoUrl), @js($emp->name), @js(($emp->position ?? '-') . ' • NIY ' . ($emp->niy ?? '-')))"
+                                        class="shrink-0 rounded-2xl overflow-hidden border border-slate-200/70 dark:border-zinc-800 focus:outline-none active:scale-95 transition-transform"
+                                        title="Lihat foto profil">
+                                    <img src="{{ $empPhotoUrl }}" alt="{{ $emp->name }}" class="w-10 h-10 object-cover">
+                                </button>
+                            @else
+                                <div class="w-10 h-10 rounded-2xl bg-[#009846]/12 text-[#009846] font-extrabold text-xs flex items-center justify-center shrink-0">
+                                    {{ strtoupper(substr($emp->name, 0, 2)) }}
+                                </div>
+                            @endif
                             <div class="min-w-0">
                                 <p class="text-xs font-extrabold text-slate-900 dark:text-white truncate">{{ $emp->name }}</p>
                                 <p class="text-[11px] text-slate-500 dark:text-zinc-400 truncate">{{ $emp->position ?? '-' }} &bull; NIY {{ $emp->niy ?? '-' }}</p>
@@ -69,5 +94,24 @@
         @if($employees->hasPages())
             <div class="pt-2">{{ $employees->links() }}</div>
         @endif
+
+        <!-- POPUP PREVIEW FOTO PROFIL PEGAWAI (LIGHTBOX) -->
+        <template x-teleport="body">
+            <div x-show="previewPhoto" x-cloak @keydown.escape.window="previewPhoto = null"
+                 class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-xs"
+                 @click.self="previewPhoto = null">
+                <div class="relative w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden shadow-2xl">
+                    <button type="button" @click="previewPhoto = null"
+                            class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                    <img :src="previewPhoto?.url" :alt="previewPhoto?.name" class="w-full max-h-[70vh] object-contain bg-black">
+                    <div class="p-4 bg-zinc-900 text-white">
+                        <p class="text-sm font-extrabold truncate" x-text="previewPhoto?.name"></p>
+                        <p class="text-[11px] text-zinc-400 truncate mt-0.5" x-text="previewPhoto?.meta"></p>
+                    </div>
+                </div>
+            </div>
+        </template>
     </div>
 </x-mobile-layout>
