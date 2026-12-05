@@ -155,7 +155,7 @@ class HomeroomAssignmentController extends Controller
                 ->count('classroom_id'),
         ];
 
-        return view('admin.homeroom-assignments.index', compact(
+        return mobile_view('admin.homeroom-assignments.index', compact(
             'assignments',
             'academicYears',
             'activeAcademicYear',

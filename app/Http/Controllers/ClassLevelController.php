@@ -83,7 +83,7 @@ class ClassLevelController extends Controller
             'total_students' => $totalStudents,
         ];
 
-        return view('admin.class-levels.index', compact('classLevels', 'jenjangs', 'stats', 'academicYears', 'selectedYearId', 'selectedYear'));
+        return mobile_view('admin.class-levels.index', compact('classLevels', 'jenjangs', 'stats', 'academicYears', 'selectedYearId', 'selectedYear'));
     }
 
     /**

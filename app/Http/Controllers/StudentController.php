@@ -365,7 +365,7 @@ class StudentController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        return view('admin.students.index', compact(
+        return mobile_view('admin.students.index', compact(
             'students',
             'stats',
             'jenjangs',
@@ -472,7 +472,7 @@ class StudentController extends Controller
             }
         }
 
-        return view('admin.students.create', compact(
+        return mobile_view('admin.students.create', compact(
             'academicYears',
             'activeAcademicYear',
             'jenjangs',
@@ -516,7 +516,7 @@ class StudentController extends Controller
             ]);
         }
 
-        return view('admin.students.show', compact('student'));
+        return mobile_view('admin.students.show', compact('student'));
     }
 
     /**
@@ -841,7 +841,7 @@ class StudentController extends Controller
         })->pluck('id');
         $tpqClassrooms = Classroom::where('is_active', true)->whereIn('jenjang_id', $tpqJenjangIds)->orderBy('name')->get();
 
-        return view('admin.students.edit', compact(
+        return mobile_view('admin.students.edit', compact(
             'student',
             'academicYears',
             'activeAcademicYear',

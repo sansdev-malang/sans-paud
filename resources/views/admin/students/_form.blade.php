@@ -75,6 +75,14 @@
         }
     },
 
+    onSpecialNeedsChange() {
+        if (this.isSpecialNeeds !== 'Ya') {
+            const form = this.$el.closest('form');
+            const detailInput = form?.querySelector('[name=special_needs_detail]');
+            if (detailInput) detailInput.value = '';
+        }
+    },
+
     async saveAndNext(nextTab, isFinal = false) {
         if (this.isSaving) return;
         this.isSaving = true;
@@ -83,20 +91,34 @@
 
         const form = this.$el.closest('form');
         const formData = new FormData(form);
+        const rawAction = form.getAttribute('action') || form.action;
+        const resolvedUrl = new URL(rawAction, window.location.href);
+        if (window.location.protocol === 'https:') {
+            resolvedUrl.protocol = 'https:';
+        }
+        const requestUrl = resolvedUrl.toString();
 
         try {
-            const response = await fetch(form.action, {
+            const response = await fetch(requestUrl, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '',
                 },
                 body: formData
             });
 
-            const result = await response.json().catch(() => null);
+            const rawText = await response.text();
+            let result = null;
+            try {
+                result = rawText ? JSON.parse(rawText) : null;
+            } catch (parseErr) {
+                result = null;
+            }
 
-            if (!response.ok) {
+            if (!response.ok || !result || result.success !== true) {
                 if (response.status === 422 && result && result.errors) {
                     this.errorList = Object.values(result.errors).flat();
                     this.showErrorBox = true;
@@ -124,7 +146,30 @@
                         }
                     }
                 } else {
-                    this.triggerToast((result && result.message) || 'Gagal menyimpan data murid. Silakan coba lagi.', 'error');
+                    const contentType = response.headers.get('content-type') || 'unknown';
+                    const cleanedPreview = (rawText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+                    const diagParts = [
+                        `HTTP ${response.status}`,
+                        response.redirected ? `Redirect: ${response.url}` : `URL: ${response.url || requestUrl}`,
+                        `Type: ${contentType}`,
+                    ];
+                    if (cleanedPreview && (!result || !result.message)) {
+                        diagParts.push(`Preview: ${cleanedPreview}`);
+                    }
+                    const diagLine = diagParts.join(' | ');
+                    console.error('Save student failed:', {
+                        status: response.status,
+                        redirected: response.redirected,
+                        url: response.url,
+                        contentType,
+                        rawText: (rawText || '').slice(0, 500),
+                    });
+                    this.showErrorBox = true;
+                    this.errorList = [
+                        (result && result.message) || 'Sesi/respons server tidak valid saat menyimpan. Silakan muat ulang halaman dan coba lagi.',
+                        diagLine,
+                    ];
+                    this.triggerToast((result && result.message) || `Gagal menyimpan (${diagLine}).`, 'error');
                 }
                 this.isSaving = false;
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -619,7 +664,7 @@
 
                 <div>
                     <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Berkebutuhan Khusus</label>
-                    <select name="special_needs" x-model="isSpecialNeeds" class="w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs focus:ring-indigo-500 font-medium">
+                    <select name="special_needs" x-model="isSpecialNeeds" @change="onSpecialNeedsChange()" class="w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs focus:ring-indigo-500 font-medium">
                         <option value="Tidak">Tidak</option>
                         <option value="Ya">Ya</option>
                     </select>

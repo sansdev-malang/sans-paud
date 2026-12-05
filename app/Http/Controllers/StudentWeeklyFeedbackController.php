@@ -114,7 +114,7 @@ class StudentWeeklyFeedbackController extends Controller
             'awaiting_reply_count' => $feedbacksByStudent->filter(fn ($f) => !empty($f->parent_feedback) && empty($f->teacher_reply))->count(),
         ];
 
-        return view('admin.weekly-feedbacks.index', [
+        return mobile_view('admin.weekly-feedbacks.index', [
             'academicYears' => $academicYears,
             'selectedAcademicYearId' => $selectedAcademicYearId,
             'classrooms' => $classrooms,

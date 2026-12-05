@@ -173,7 +173,7 @@ class ClassroomJournalController extends Controller
             9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
         ];
 
-        return view('admin.classroom-journals.index', compact(
+        return mobile_view('admin.classroom-journals.index', compact(
             'classrooms',
             'academicYears',
             'activeAcademicYear',

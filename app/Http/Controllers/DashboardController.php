@@ -840,7 +840,7 @@ class DashboardController extends Controller
             $activityLogs = $activityLogs->sortByDesc('time')->take(10)->values();
         }
 
-        return view('admin.dashboard', compact(
+        return mobile_view('admin.dashboard', compact(
             'isAdmin',
             'employeeCount',
             'studentCount',

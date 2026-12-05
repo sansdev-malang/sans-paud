@@ -29,7 +29,7 @@ class StudentReportController extends Controller
 
         $data = $this->getReportData($selectedYearId);
 
-        return view('admin.reports.students.index', array_merge($data, [
+        return mobile_view('admin.reports.students.index', array_merge($data, [
             'academicYears' => $academicYears,
             'activeAcademicYear' => $activeAcademicYear,
             'selectedYearId' => $selectedYearId,

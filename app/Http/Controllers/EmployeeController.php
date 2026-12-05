@@ -98,7 +98,7 @@ class EmployeeController extends Controller
         $totalStaf = (int) ($empStats->staf ?? 0);
         $totalManajemen = (int) ($empStats->manajemen ?? 0);
 
-        return view('admin.employees.index', compact('employees', 'employeeTypes', 'positions', 'totalPegawai', 'totalGuru', 'totalStaf', 'totalManajemen'));
+        return mobile_view('admin.employees.index', compact('employees', 'employeeTypes', 'positions', 'totalPegawai', 'totalGuru', 'totalStaf', 'totalManajemen'));
     }
 
     /**

@@ -51,7 +51,7 @@ class AcademicSummaryController extends Controller
             ->orderBy('order')
             ->get();
 
-        return view('admin.academic-summary.index', array_merge($reportData, [
+        return mobile_view('admin.academic-summary.index', array_merge($reportData, [
             'academicYears' => $academicYears,
             'activeAcademicYear' => $activeAcademicYear,
             'selectedYearId' => $selectedYearId,

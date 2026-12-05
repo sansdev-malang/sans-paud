@@ -133,7 +133,7 @@ class AlumniController extends Controller
 
         $alumniList = $query->orderBy('updated_at', 'desc')->orderBy('full_name', 'asc')->paginate(20)->withQueryString();
 
-        return view('admin.alumni.index', compact(
+        return mobile_view('admin.alumni.index', compact(
             'alumniList',
             'stats',
             'academicYears',

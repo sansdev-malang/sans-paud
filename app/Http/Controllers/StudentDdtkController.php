@@ -191,7 +191,7 @@ class StudentDdtkController extends Controller
             }
         }
 
-        return view('admin.student-ddtk.index', compact(
+        return mobile_view('admin.student-ddtk.index', compact(
             'classrooms',
             'selectedClassroom',
             'selectedClassroomId',

@@ -86,7 +86,7 @@ class GuestBookController extends Controller
 
         $categories = ['Umum', 'Dinas', 'Puskesmas/Dinkes', 'SPMB'];
 
-        return view('admin.guest-books.index', compact(
+        return mobile_view('admin.guest-books.index', compact(
             'guests',
             'selectedMonth',
             'selectedYear',

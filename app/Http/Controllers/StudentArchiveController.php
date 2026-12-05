@@ -123,7 +123,7 @@ class StudentArchiveController extends Controller
             'lainnya' => 'Dokumen Lainnya',
         ];
 
-        return view('admin.student-archives.index', compact(
+        return mobile_view('admin.student-archives.index', compact(
             'students',
             'classrooms',
             'selectedClassroom',

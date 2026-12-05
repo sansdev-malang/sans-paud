@@ -434,7 +434,20 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::delete('system-logs/delete', [\App\Http\Controllers\SystemLogController::class, 'destroy'])->name('system-logs.destroy');
 });
 
+Route::get('/ui-mode/{mode}', function (string $mode) {
+    if (! in_array($mode, ['mobile', 'desktop'], true)) {
+        abort(404);
+    }
+
+    cookie()->queue(cookie('sans_ui_mode', $mode, 60 * 24 * 30, '/', null, false, false));
+
+    return redirect()->back(fallback: '/');
+})->name('ui-mode.switch');
+
 Route::middleware('auth')->group(function () {
+    Route::get('/mobile-menu', function () {
+        return view('mobile.menu');
+    })->name('mobile.menu');
     Route::match(['get', 'post'], '/impersonate/leave', [\App\Http\Controllers\ImpersonateController::class, 'leave'])->name('impersonate.leave');
     Route::get('/coming-soon', function () { return view('admin.coming-soon'); })->name('coming-soon');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

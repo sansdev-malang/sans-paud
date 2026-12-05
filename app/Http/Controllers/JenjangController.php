@@ -31,7 +31,7 @@ class JenjangController extends Controller
             ]);
         }
 
-        return view('admin.jenjangs.index', compact('jenjangs', 'stats'));
+        return mobile_view('admin.jenjangs.index', compact('jenjangs', 'stats'));
     }
 
     /**

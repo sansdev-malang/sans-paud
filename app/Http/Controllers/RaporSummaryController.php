@@ -305,7 +305,7 @@ class RaporSummaryController extends Controller
         $exportLegerUrl = "{$raporUrl}/reports/export-leger?classroom_id={$selectedClassroomId}&semester={$selectedSemester}&academic_year_id={$selectedYear?->id}";
         $printClassroomUrl = "{$raporUrl}/reports/print-classroom/{$selectedClassroomId}?semester={$selectedSemester}&academic_year_id={$selectedYear?->id}";
 
-        return view('admin.reports.rapor_summary', [
+        return mobile_view('admin.reports.rapor_summary', [
             'academicYears' => $academicYears,
             'activeAcademicYear' => $activeAcademicYear,
             'selectedYearId' => $selectedYearId,

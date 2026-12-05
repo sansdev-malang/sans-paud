@@ -14,12 +14,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role' => CheckRole::class,
             'hrd.api' => \App\Http\Middleware\VerifyHrdApiToken::class,
         ]);
 
         $middleware->web(append: [
+            \App\Http\Middleware\DetectMobileUi::class,
             \App\Http\Middleware\EnsureEmployeeAccountActive::class,
         ]);
 
@@ -31,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->encryptCookies(except: [
             'download_token',
+            'sans_ui_mode',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
