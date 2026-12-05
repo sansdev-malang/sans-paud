@@ -247,14 +247,14 @@
                     @php
                         $isDashTab = Request::routeIs('dashboard');
                         if ($isAdmin) {
-                            $isPickupTab = Request::routeIs('digital-pickups.*');
-                            $isStudAttTab = Request::routeIs('student-attendances.*', 'student-permits.*');
+                            $isEmpTab = Request::routeIs('employees.*', 'teachers.*');
+                            $isAttTab = Request::routeIs('attendances.*', 'my-attendance');
                             $isLeaveTab = Request::routeIs('leaves.*');
-                            $isMenuTab = Request::routeIs('mobile.menu') || (!$isDashTab && !$isPickupTab && !$isStudAttTab && !$isLeaveTab);
+                            $isMenuTab = Request::routeIs('mobile.menu') || (!$isDashTab && !$isEmpTab && !$isAttTab && !$isLeaveTab);
                             $navItems = [
                                 ['route' => 'dashboard', 'active' => $isDashTab, 'icon' => 'layout-grid', 'label' => 'Beranda', 'badge' => 0],
-                                ['route' => 'digital-pickups.index', 'active' => $isPickupTab, 'icon' => 'car', 'label' => 'Pickup', 'badge' => $activePickupCount],
-                                ['route' => 'student-attendances.index', 'active' => $isStudAttTab, 'icon' => 'user-check', 'label' => 'Absen', 'badge' => 0],
+                                ['route' => 'employees.index', 'active' => $isEmpTab, 'icon' => 'users', 'label' => 'Pegawai', 'badge' => 0],
+                                ['route' => 'attendances.index', 'active' => $isAttTab, 'icon' => 'scan-face', 'label' => 'Absensi', 'badge' => 0],
                                 ['route' => 'leaves.index', 'active' => $isLeaveTab, 'icon' => 'clipboard-check', 'label' => 'Izin', 'badge' => $pendingLvsCount],
                                 ['route' => 'mobile.menu', 'active' => $isMenuTab, 'icon' => 'grid', 'label' => 'Menu', 'badge' => 0],
                             ];
