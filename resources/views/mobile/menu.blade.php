@@ -122,6 +122,7 @@
             </a>
         </section>
 
+        {{-- Sementara dinonaktifkan atas permintaan admin
         @if($user && $user->canAccessPortalPimpinan())
             <a href="{{ route('sso-hrd') }}" target="_blank"
                class="flex items-center justify-between px-4 py-3.5 rounded-3xl bg-gradient-to-r from-[#009846] to-teal-600 text-white shadow-sm active:scale-[0.99] transition-transform">
@@ -137,6 +138,7 @@
                 <i data-lucide="external-link" class="w-4 h-4 opacity-80"></i>
             </a>
         @endif
+        --}}
 
         @foreach($groups as $groupTitle => $items)
             @if(!empty($items))

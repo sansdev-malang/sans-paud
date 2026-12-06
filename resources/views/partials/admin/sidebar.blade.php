@@ -104,6 +104,7 @@
             </a>
         </div>
 
+        {{-- Sementara dinonaktifkan atas permintaan admin
         @if(auth()->user()?->canAccessPortalPimpinan())
         <div>
             <a href="{{ route('sso-hrd') }}" target="_blank" class="menu-item flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 font-semibold text-xs transition-colors">
@@ -115,6 +116,7 @@
             </a>
         </div>
         @endif
+        --}}
 
         @if($isAdmin)
         <!-- ==========================================
