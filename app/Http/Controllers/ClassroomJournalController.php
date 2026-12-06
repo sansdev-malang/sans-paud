@@ -211,7 +211,7 @@ class ClassroomJournalController extends Controller
             'end_time' => 'nullable',
             'topic' => 'nullable|string|max:255',
             'class_condition' => 'required|string',
-            'attachment_photo' => 'nullable|image|max:3072',
+            'attachment_photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|extensions:jpeg,png,jpg,webp|max:3072',
         ]);
 
         $classroom = Classroom::find($validated['classroom_id']);
@@ -265,7 +265,7 @@ class ClassroomJournalController extends Controller
             'end_time' => 'nullable',
             'topic' => 'nullable|string|max:255',
             'class_condition' => 'required|string',
-            'attachment_photo' => 'nullable|image|max:3072',
+            'attachment_photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|extensions:jpeg,png,jpg,webp|max:3072',
         ]);
 
         // Handle Photo Upload / Replacement

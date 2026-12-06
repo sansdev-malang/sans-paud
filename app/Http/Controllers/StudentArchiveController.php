@@ -147,7 +147,7 @@ class StudentArchiveController extends Controller
             'student_id' => 'required|exists:students,id',
             'document_type' => 'required|string|max:50',
             'title' => 'required|string|max:255',
-            'file' => 'required|file|max:20480|mimes:pdf,jpg,jpeg,png,webp,doc,docx',
+            'file' => 'required|file|max:20480|mimes:pdf,jpg,jpeg,png,webp,doc,docx|extensions:pdf,jpg,jpeg,png,webp,doc,docx',
             'notes' => 'nullable|string',
         ]);
 

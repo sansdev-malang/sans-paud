@@ -273,9 +273,9 @@ class TeacherDocumentController extends Controller
         if ($hasMultiDocs) {
             $rules['documents'] = 'required|array|min:1';
             $rules['documents.*.title'] = 'nullable|string|max:255';
-            $rules['documents.*.file'] = 'nullable|file|max:25600|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png';
+            $rules['documents.*.file'] = 'nullable|file|max:25600|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png|extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png';
         } else {
-            $rules['file'] = 'nullable|file|max:25600|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png';
+            $rules['file'] = 'nullable|file|max:25600|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png|extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png';
         }
 
         $validated = $request->validate($rules);
@@ -403,10 +403,10 @@ class TeacherDocumentController extends Controller
         if ($hasMultiDocs) {
             $rules['documents'] = 'required|array|min:1';
             $rules['documents.*.title'] = 'nullable|string|max:255';
-            $rules['documents.*.file'] = 'nullable|file|max:25600|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png';
+            $rules['documents.*.file'] = 'nullable|file|max:25600|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png|extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png';
             $rules['documents.*.existing_path'] = 'nullable|string';
         } else {
-            $rules['file'] = 'nullable|file|max:25600|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png';
+            $rules['file'] = 'nullable|file|max:25600|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png|extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,jpg,jpeg,png';
         }
 
         $validated = $request->validate($rules);
