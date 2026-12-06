@@ -651,5 +651,6 @@
         @if(session('info'))
             <script>document.addEventListener('DOMContentLoaded', () => showMobileToast('Info', @json(session('info')), 'info'));</script>
         @endif
+        @include('partials.mobile-pwa-install', ['pwaFallbackName' => 'SAANS PAUD'])
     </body>
 </html>
