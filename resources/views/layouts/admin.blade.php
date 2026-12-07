@@ -12,8 +12,8 @@
         @endif
 
         <!-- PWA Settings -->
-        <link rel="manifest" href="{{ asset('manifest.json?v=009846') }}">
-        <meta name="theme-color" content="#009846">
+        <link rel="manifest" href="{{ asset('manifest.json?v=adaptive1') }}">
+        <meta name="theme-color" content="#ffffff">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
