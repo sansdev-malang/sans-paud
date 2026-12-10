@@ -122,21 +122,36 @@ class SettingController extends Controller
 
     /**
      * Synchronize PWA icons (192x192, 512x512, maskable) and manifest.json with current app settings.
+     * Prioritizes app_favicon first, falling back to app_logo when missing or undecodable.
      */
     public function syncPwaIconsAndManifest(): void
     {
-        $appName = Setting::get('app_name', config('app.name', 'SAANS PAUD'));
-        $logoRelativePath = Setting::get('app_logo');
-        $iconDir = public_path('icons');
+        try {
+            $appName = Setting::get('app_name', config('app.name', 'SAANS PAUD'));
+            $iconDir = public_path('icons');
 
-        if (!is_dir($iconDir)) {
-            @mkdir($iconDir, 0755, true);
-        }
+            if (!is_dir($iconDir)) {
+                @mkdir($iconDir, 0775, true);
+            }
 
-        if ($logoRelativePath && Storage::disk('public')->exists($logoRelativePath)) {
-            $fullPath = Storage::disk('public')->path($logoRelativePath);
-            $imgData = @file_get_contents($fullPath);
-            $srcImg = $imgData ? @imagecreatefromstring($imgData) : null;
+            if (is_dir($iconDir) && !is_writable($iconDir)) {
+                @chmod($iconDir, 0775);
+            }
+
+            $candidates = array_values(array_filter([
+                Setting::get('app_favicon'),
+                Setting::get('app_logo'),
+            ]));
+
+            $srcImg = null;
+            foreach ($candidates as $relativePath) {
+                if (Storage::disk('public')->exists($relativePath)) {
+                    $srcImg = $this->createGdImageFromPath(Storage::disk('public')->path($relativePath));
+                    if ($srcImg) {
+                        break;
+                    }
+                }
+            }
 
             if ($srcImg) {
                 $srcW = imagesx($srcImg);
@@ -158,7 +173,7 @@ class SettingController extends Controller
                     $dstY = (int)round(($size - $dstH) / 2);
 
                     imagecopyresampled($destImg, $srcImg, $dstX, $dstY, 0, 0, $dstW, $dstH, $srcW, $srcH);
-                    imagepng($destImg, "$iconDir/icon-{$size}x{$size}.png", 9);
+                    @imagepng($destImg, "$iconDir/icon-{$size}x{$size}.png", 9);
                     imagedestroy($destImg);
 
                     // 2. Maskable Icon - 80% safe zone with white background for Android adaptive icons
@@ -174,57 +189,124 @@ class SettingController extends Controller
                     $mDstY = (int)round(($size - $mDstH) / 2);
 
                     imagecopyresampled($maskImg, $srcImg, $mDstX, $mDstY, 0, 0, $mDstW, $mDstH, $srcW, $srcH);
-                    imagepng($maskImg, "$iconDir/icon-maskable-{$size}x{$size}.png", 9);
+                    @imagepng($maskImg, "$iconDir/icon-maskable-{$size}x{$size}.png", 9);
                     imagedestroy($maskImg);
                 }
 
                 imagedestroy($srcImg);
             }
+
+            // Update public/manifest.json
+            $manifestPath = public_path('manifest.json');
+            $version = time();
+            $manifest = [
+                'name' => $appName,
+                'short_name' => $appName,
+                'description' => "Sistem Informasi Manajemen Terpadu {$appName}",
+                'start_url' => '/',
+                'scope' => '/',
+                'display' => 'standalone',
+                'orientation' => 'portrait-primary',
+                'background_color' => '#ffffff',
+                'theme_color' => '#009846',
+                'categories' => ['education', 'productivity', 'management'],
+                'icons' => [
+                    [
+                        'src' => "/icons/icon-192x192.png?v={$version}",
+                        'sizes' => '192x192',
+                        'type' => 'image/png',
+                        'purpose' => 'any'
+                    ],
+                    [
+                        'src' => "/icons/icon-maskable-192x192.png?v={$version}",
+                        'sizes' => '192x192',
+                        'type' => 'image/png',
+                        'purpose' => 'maskable'
+                    ],
+                    [
+                        'src' => "/icons/icon-512x512.png?v={$version}",
+                        'sizes' => '512x512',
+                        'type' => 'image/png',
+                        'purpose' => 'any'
+                    ],
+                    [
+                        'src' => "/icons/icon-maskable-512x512.png?v={$version}",
+                        'sizes' => '512x512',
+                        'type' => 'image/png',
+                        'purpose' => 'maskable'
+                    ]
+                ]
+            ];
+
+            @file_put_contents($manifestPath, json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning("Gagal sinkronisasi PWA icons & manifest: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Decode an image file (including PNG payloads inside .ico containers) into a GD image resource.
+     */
+    private function createGdImageFromPath(string $fullPath): mixed
+    {
+        $imgData = @file_get_contents($fullPath);
+        if (!$imgData) {
+            return null;
         }
 
-        // Update public/manifest.json
-        $manifestPath = public_path('manifest.json');
-        $version = time();
-        $manifest = [
-            'name' => $appName,
-            'short_name' => $appName,
-            'description' => "Sistem Informasi Manajemen Terpadu {$appName}",
-            'start_url' => '/',
-            'scope' => '/',
-            'display' => 'standalone',
-            'orientation' => 'portrait-primary',
-            'background_color' => '#ffffff',
-            'theme_color' => '#009846',
-            'categories' => ['education', 'productivity', 'management'],
-            'icons' => [
-                [
-                    'src' => "/icons/icon-192x192.png?v={$version}",
-                    'sizes' => '192x192',
-                    'type' => 'image/png',
-                    'purpose' => 'any'
-                ],
-                [
-                    'src' => "/icons/icon-maskable-192x192.png?v={$version}",
-                    'sizes' => '192x192',
-                    'type' => 'image/png',
-                    'purpose' => 'maskable'
-                ],
-                [
-                    'src' => "/icons/icon-512x512.png?v={$version}",
-                    'sizes' => '512x512',
-                    'type' => 'image/png',
-                    'purpose' => 'any'
-                ],
-                [
-                    'src' => "/icons/icon-maskable-512x512.png?v={$version}",
-                    'sizes' => '512x512',
-                    'type' => 'image/png',
-                    'purpose' => 'maskable'
-                ]
-            ]
-        ];
+        $img = @imagecreatefromstring($imgData);
+        if ($img) {
+            return $img;
+        }
 
-        @file_put_contents($manifestPath, json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        // Extract the highest-resolution embedded PNG frame from modern .ico containers
+        $pngSig = "\x89PNG\r\n\x1a\n";
+        if (strlen($imgData) >= 6 && str_contains($imgData, $pngSig)) {
+            $bestImg = null;
+            $bestPixels = 0;
+
+            $header = @unpack('vreserved/vtype/vcount', substr($imgData, 0, 6));
+            if ($header && ($header['reserved'] ?? null) === 0 && ($header['type'] ?? null) === 1 && ($header['count'] ?? 0) > 0 && ($header['count'] ?? 0) <= 64) {
+                $count = (int) $header['count'];
+                for ($i = 0; $i < $count; $i++) {
+                    $entryOffset = 6 + ($i * 16);
+                    if ($entryOffset + 16 > strlen($imgData)) {
+                        break;
+                    }
+                    $entry = @unpack('Cwidth/Cheight/Ccolors/Creserved/vplanes/vbpp/Vsize/Voffset', substr($imgData, $entryOffset, 16));
+                    if (!$entry) {
+                        continue;
+                    }
+                    $slice = substr($imgData, (int) $entry['offset'], (int) $entry['size']);
+                    if (str_starts_with($slice, $pngSig)) {
+                        $candidate = @imagecreatefromstring($slice);
+                        if ($candidate) {
+                            $pixels = imagesx($candidate) * imagesy($candidate);
+                            if ($pixels > $bestPixels) {
+                                if ($bestImg) {
+                                    imagedestroy($bestImg);
+                                }
+                                $bestImg = $candidate;
+                                $bestPixels = $pixels;
+                            } else {
+                                imagedestroy($candidate);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if ($bestImg) {
+                return $bestImg;
+            }
+
+            $offset = strpos($imgData, $pngSig);
+            if ($offset !== false) {
+                return @imagecreatefromstring(substr($imgData, $offset)) ?: null;
+            }
+        }
+
+        return null;
     }
 
     /**
