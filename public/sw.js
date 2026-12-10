@@ -1,12 +1,8 @@
-const CACHE_NAME = 'sans-paud-v1.0.1';
+const CACHE_NAME = 'sans-paud-v1796935846';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE_ASSETS = [
-    '/',
     '/offline',
-    '/icons/icon-192x192.png',
-    '/icons/icon-512x512.png',
-    '/icons/icon.svg',
     'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
     'https://unpkg.com/lucide@latest'
 ];
@@ -63,7 +59,9 @@ self.addEventListener('fetch', (event) => {
         url.searchParams.has('download_token') ||
         url.pathname.endsWith('.pdf') ||
         url.pathname.endsWith('.xlsx') ||
-        url.pathname.endsWith('.csv')
+        url.pathname.endsWith('.csv') ||
+        url.pathname === '/manifest.json' ||
+        url.pathname.startsWith('/icons/')
     ) {
         return;
     }
