@@ -1,5 +1,5 @@
 <x-mobile-layout title="Rekap Rapor PAUD" subtitle="Monitoring Status & Cetak PDF" :backUrl="route('mobile.menu')">
-    <div class="space-y-3.5" x-data="{
+    <div class="p-4 space-y-4" data-ajax-scope x-data="{
         statusFilter: 'ALL',
         q: '',
         previewUrl: null,
@@ -38,34 +38,34 @@
                 </select>
             </div>
 
-            {{-- Semester Pills --}}
-            <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
+            <div data-ajax-sync="semester-tabs" class="flex items-center gap-1 overflow-x-auto pb-0.5">
                 @foreach($semesters as $sem)
                     <button type="button"
-                        onclick="document.getElementById('mHiddenSemesterInput').value='{{ $sem['code'] }}'; document.getElementById('mRaporFilterForm').submit();"
-                        class="px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer {{ $selectedSemester === $sem['code'] ? 'bg-[#009846] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">
+                        onclick="document.getElementById('mHiddenSemesterInput').value='{{ $sem['code'] }}'; const f = document.getElementById('mRaporFilterForm'); f.requestSubmit ? f.requestSubmit() : f.submit();"
+                        class="px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap cursor-pointer {{ $selectedSemester === $sem['code'] ? 'bg-[#009846] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">
                         {{ $sem['name'] }}
                     </button>
                 @endforeach
             </div>
 
             {{-- Action Links --}}
-            <div class="grid grid-cols-2 gap-2 pt-1">
+            <div data-ajax-sync="actions" class="grid grid-cols-2 gap-2 pt-1">
                 <a href="{{ $exportLegerUrl }}" target="_blank"
-                    class="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+                    class="h-10 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
                     <i data-lucide="download" class="w-3.5 h-3.5 text-[#009846]"></i>
                     <span>Leger Excel</span>
                 </a>
                 <a href="{{ $printClassroomUrl }}" target="_blank"
-                    class="h-9 rounded-xl bg-[#009846] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 {{ count($studentData) === 0 ? 'pointer-events-none opacity-50' : '' }}">
+                    class="h-10 rounded-2xl bg-[#009846] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 {{ count($studentData) === 0 ? 'pointer-events-none opacity-50' : '' }}">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                     <span>Cetak 1 Rombel</span>
                 </a>
             </div>
         </form>
 
+        <div data-ajax-results class="space-y-3">
         {{-- Status Chips & Search --}}
-        <div class="space-y-2">
+        <div class="space-y-2.5">
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
                 <button type="button" @click="statusFilter = 'ALL'"
                     :class="statusFilter === 'ALL' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'"
@@ -100,9 +100,9 @@
             </div>
 
             <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input x-model="q" type="text" placeholder="Cari nama murid atau NIS..."
-                    class="w-full h-10 pl-9 pr-3 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input x-model="q" type="search" placeholder="Cari nama murid atau NIS..."
+                    class="w-full h-11 pl-10 pr-3.5 text-xs font-medium rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#009846] focus:ring-2 focus:ring-[#009846]/15">
             </div>
         </div>
 
@@ -171,6 +171,7 @@
                     Tidak ada data murid pada kelompok belajar ini.
                 </div>
             @endforelse
+        </div>
         </div>
 
         {{-- PDF Preview Modal --}}

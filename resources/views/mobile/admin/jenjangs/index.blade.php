@@ -1,5 +1,5 @@
 <x-mobile-layout title="Jenjang Pendidikan" subtitle="Master Unit Layanan PAUD" :backUrl="route('mobile.menu')">
-    <div class="space-y-3.5" x-data="{
+    <div class="p-4 space-y-4" x-data="{
         showModal: false,
         editId: null,
         saving: false,

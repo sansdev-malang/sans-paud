@@ -3,7 +3,7 @@
 @endphp
 
 <x-mobile-layout :title="'Buku Induk Alumni'" :subtitle="$alumniList->total() . ' lulusan'">
-    <div class="p-4 space-y-4" x-data="{
+    <div class="p-4 space-y-4" data-ajax-scope x-data="{
         showRestore: false,
         saving: false,
         errMsg: '',
@@ -58,18 +58,24 @@
         <section class="rounded-3xl bg-gradient-to-br from-[#009846] via-emerald-600 to-teal-700 text-white p-4 shadow-lg shadow-[#009846]/20 flex items-center justify-between">
             <div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">Alumni PAUD</span>
-                <p class="text-2xl font-extrabold mt-0.5">{{ $alumniList->total() }} Lulusan</p>
+                <p data-ajax-sync="hero-count" class="text-2xl font-extrabold mt-0.5">{{ $alumniList->total() }} Lulusan</p>
             </div>
-            <a href="{{ route('alumni.export.excel', request()->query()) }}" class="h-9 px-3.5 rounded-xl bg-white text-[#009846] text-xs font-extrabold flex items-center gap-1.5">
+            <a data-ajax-sync="export-btn" href="{{ route('alumni.export.excel', request()->query()) }}" class="h-9 px-3.5 rounded-xl bg-white text-[#009846] text-xs font-extrabold flex items-center gap-1.5">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Excel
             </a>
         </section>
 
         <!-- SEARCH & FILTER -->
-        <form method="GET" action="{{ route('alumni.index') }}" class="grid grid-cols-2 gap-2">
-            <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama alumni..."
-                   class="h-10 px-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs">
-            <select name="academic_year_id" onchange="this.form.submit()" class="h-10 px-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold">
+        <form method="GET" action="{{ route('alumni.index') }}" class="space-y-2">
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1 min-w-0">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama alumni..."
+                           class="w-full h-11 pl-10 pr-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:border-[#009846] focus:ring-2 focus:ring-[#009846]/15">
+                </div>
+                <button type="submit" class="h-11 px-4 rounded-2xl bg-[#009846] hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0 active:scale-95 transition">Cari</button>
+            </div>
+            <select name="academic_year_id" onchange="this.form.submit()" class="w-full h-10 px-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold">
                 <option value="all">Semua T.A</option>
                 @foreach($academicYears as $ay)
                     <option value="{{ $ay->id }}" @selected($selectedYearId == $ay->id)>{{ $ay->name }}</option>
@@ -78,6 +84,7 @@
         </form>
 
         <!-- LIST -->
+        <div data-ajax-results class="space-y-2.5">
         <div class="space-y-2.5">
             @forelse($alumniList as $alm)
                 <div class="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-4 flex items-center justify-between gap-2 shadow-2xs">
@@ -100,6 +107,7 @@
         @if($alumniList->hasPages())
             <div class="pt-2">{{ $alumniList->links() }}</div>
         @endif
+        </div>
 
         <!-- RESTORE ALUMNI SHEET -->
         <template x-teleport="body">

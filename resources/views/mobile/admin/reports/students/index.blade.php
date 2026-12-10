@@ -1,11 +1,11 @@
 <x-mobile-layout title="Statistik Rombel & Murid" subtitle="Kapasitas, Rasio & Sebaran Usia" :backUrl="route('mobile.menu')">
-    <div class="space-y-3.5" x-data="{ selectedRoster: null }">
+    <div class="p-4 space-y-4" data-ajax-scope x-data="{ selectedRoster: null }">
 
         {{-- Filters & Export --}}
-        <div class="flex items-center gap-2">
-            <form method="GET" action="{{ route('student-reports.index') }}" class="flex-1 min-w-0">
+        <div class="space-y-2.5">
+            <form method="GET" action="{{ route('student-reports.index') }}">
                 <select name="academic_year_id" onchange="this.form.submit()"
-                    class="w-full h-10 px-3 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-100">
+                    class="w-full h-11 px-3.5 text-xs font-bold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl text-slate-800 dark:text-slate-100">
                     @foreach($academicYears as $year)
                         <option value="{{ $year->id }}" {{ $selectedYearId == $year->id ? 'selected' : '' }}>
                             T.A. {{ $year->name }} {{ $year->is_active ? '★' : '' }}
@@ -13,44 +13,47 @@
                     @endforeach
                 </select>
             </form>
-            <a href="{{ route('student-reports.print', ['academic_year_id' => $selectedYearId]) }}" target="_blank"
-                class="h-10 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
-                <i data-lucide="printer" class="w-4 h-4 text-[#009846]"></i>
-                <span>Cetak</span>
-            </a>
-            <a href="{{ route('student-reports.export.excel', ['academic_year_id' => $selectedYearId]) }}"
-                class="h-10 px-3 rounded-xl bg-[#009846] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 shadow-sm">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                <span>Excel</span>
-            </a>
+            <div data-ajax-sync="actions" class="grid grid-cols-2 gap-2.5">
+                <a href="{{ route('student-reports.print', ['academic_year_id' => $selectedYearId]) }}" target="_blank"
+                    class="h-10 px-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-2xs active:scale-[0.99] transition">
+                    <i data-lucide="printer" class="w-4 h-4 text-[#009846]"></i>
+                    <span>Cetak PDF</span>
+                </a>
+                <a href="{{ route('student-reports.export.excel', ['academic_year_id' => $selectedYearId]) }}"
+                    class="h-10 px-3.5 rounded-2xl bg-[#009846] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Export Excel</span>
+                </a>
+            </div>
         </div>
 
+        <div data-ajax-results class="space-y-3.5">
         {{-- KPI Summary --}}
         <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
-                <p class="text-[10px] font-semibold text-slate-500 uppercase">Murid Aktif</p>
-                <p class="text-xl font-extrabold font-mono text-slate-900 dark:text-slate-100 mt-0.5">{{ number_format($stats['total_active']) }}</p>
-                <p class="text-[10px] text-slate-400">L: {{ $stats['male'] }} &bull; P: {{ $stats['female'] }}</p>
+            <div class="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-4 shadow-2xs">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Murid Aktif</p>
+                <p class="text-2xl font-extrabold font-mono text-slate-900 dark:text-slate-100 mt-1">{{ number_format($stats['total_active']) }}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">L: {{ $stats['male'] }} &bull; P: {{ $stats['female'] }}</p>
             </div>
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
-                <p class="text-[10px] font-semibold text-slate-500 uppercase">Keterisian Kuota</p>
-                <p class="text-xl font-extrabold font-mono text-[#009846] dark:text-emerald-400 mt-0.5">{{ $stats['occupancy_pct'] }}%</p>
-                <p class="text-[10px] text-slate-400">{{ $stats['total_active'] }} / {{ $stats['total_capacity'] }} kursi</p>
+            <div class="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-4 shadow-2xs">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Keterisian Kuota</p>
+                <p class="text-2xl font-extrabold font-mono text-[#009846] dark:text-emerald-400 mt-1">{{ $stats['occupancy_pct'] }}%</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">{{ $stats['total_active'] }} / {{ $stats['total_capacity'] }} kursi</p>
             </div>
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
-                <p class="text-[10px] font-semibold text-slate-500 uppercase">Total Rombel</p>
-                <p class="text-lg font-extrabold font-mono text-slate-900 dark:text-slate-100 mt-0.5">{{ $stats['total_classrooms'] }}</p>
-                <p class="text-[10px] text-slate-400">PG: {{ count($groupedBySubUnit['PG'] ?? []) }} &bull; TK: {{ count($groupedBySubUnit['TK'] ?? []) }}</p>
+            <div class="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-4 shadow-2xs">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Rombel</p>
+                <p class="text-xl font-extrabold font-mono text-slate-900 dark:text-slate-100 mt-1">{{ $stats['total_classrooms'] }}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">PG: {{ count($groupedBySubUnit['PG'] ?? []) }} &bull; TK: {{ count($groupedBySubUnit['TK'] ?? []) }}</p>
             </div>
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
-                <p class="text-[10px] font-semibold text-slate-500 uppercase">Layanan Khusus</p>
-                <p class="text-lg font-extrabold font-mono text-amber-600 dark:text-amber-400 mt-0.5">{{ $stats['daycare'] }} DC</p>
-                <p class="text-[10px] text-slate-400">TPQ: {{ $stats['tpq'] }} santri</p>
+            <div class="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-4 shadow-2xs">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Layanan Khusus</p>
+                <p class="text-xl font-extrabold font-mono text-amber-600 dark:text-amber-400 mt-1">{{ $stats['daycare'] }} DC</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">TPQ: {{ $stats['tpq'] }} santri</p>
             </div>
         </div>
 
         {{-- Classroom Cards --}}
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
+        <div class="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-2xs">
             <div class="px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Rombongan Belajar</h3>
                 <span class="text-[11px] font-mono text-slate-400">{{ count($classroomStats) }} Kelompok</span>
@@ -105,6 +108,7 @@
             @empty
                 <p class="text-xs text-slate-400 text-center py-3">Tidak ada data tanggal lahir murid.</p>
             @endforelse
+        </div>
         </div>
 
         {{-- Roster Bottom Sheet --}}

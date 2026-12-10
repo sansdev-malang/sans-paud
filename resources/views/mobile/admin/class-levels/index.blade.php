@@ -1,5 +1,5 @@
 <x-mobile-layout title="Tingkat Kelas" subtitle="Master Tingkat Jenjang PAUD" :backUrl="route('mobile.menu')">
-    <div class="space-y-3.5" x-data="{
+    <div class="p-4 space-y-4" data-ajax-scope x-data="{
         jenjangId: 0,
         showModal: false,
         editId: null,
@@ -57,7 +57,7 @@
         {{-- Actions & Year Selector --}}
         <div class="flex items-center gap-2">
             <form method="GET" action="{{ route('class-levels.index') }}" class="flex-1 min-w-0">
-                <select name="academic_year_id" onchange="this.form.submit()" class="w-full h-10 px-3 text-xs font-bold rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <select name="academic_year_id" onchange="this.form.submit()" class="w-full h-10 px-3 text-xs font-bold rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
                     @foreach($academicYears as $ay)
                         <option value="{{ $ay->id }}" {{ (int)$selectedYearId === (int)$ay->id ? 'selected' : '' }}>
                             TA {{ $ay->name }} {{ $ay->is_active ? '★' : '' }}
@@ -66,7 +66,7 @@
                 </select>
             </form>
             <button type="button" @click="openNew()"
-                class="h-10 px-3.5 rounded-xl bg-[#009846] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                class="h-10 px-3.5 rounded-2xl bg-[#009846] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>Tambah</span>
             </button>
@@ -83,6 +83,7 @@
         </div>
 
         {{-- Levels List --}}
+        <div data-ajax-results class="space-y-2.5">
         <div class="space-y-2.5">
             @forelse($classLevels as $lvl)
                 <div x-show="jenjangId == 0 || jenjangId == {{ $lvl->jenjang_id ?: 0 }}"
@@ -111,6 +112,7 @@
             @empty
                 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center text-xs text-slate-400">Belum ada tingkat kelas.</div>
             @endforelse
+        </div>
         </div>
 
         <div x-show="showModal" x-cloak class="fixed inset-0 z-50 bg-slate-900/60 flex items-end justify-center">

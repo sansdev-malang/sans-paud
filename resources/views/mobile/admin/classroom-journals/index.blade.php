@@ -1,14 +1,14 @@
 <x-mobile-layout :title="'Jurnal Kelas'" :subtitle="($isAllClassrooms ? 'Semua Kelompok' : ($selectedClassroom?->name ?? 'Kelompok')) . ' • ' . ($monthNames[$selectedMonth] ?? '') . ' ' . $selectedYear">
-    <div class="p-4 space-y-4" x-data="{ openAdd: false, openEdit: false, editItem: { id: '', classroom_id: '', teacher_id: '', date: '', start_time: '', end_time: '', topic: '', class_condition: '' } }">
+    <div class="p-4 space-y-4" data-ajax-scope x-data="{ openAdd: false, openEdit: false, photoFileName: '', photoFileSize: '', editItem: { id: '', classroom_id: '', teacher_id: '', date: '', start_time: '', end_time: '', topic: '', class_condition: '' } }">
 
         <!-- STATS HERO -->
-        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#009846] via-emerald-600 to-teal-700 text-white p-4 shadow-lg shadow-[#009846]/20 space-y-3">
+        <section data-ajax-sync="hero" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#009846] via-emerald-600 to-teal-700 text-white p-4 shadow-lg shadow-[#009846]/20 space-y-3">
             <div class="flex items-center justify-between">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">Ringkasan Jurnal</span>
                     <p class="text-2xl font-extrabold mt-0.5">{{ $totalEntries }} Catatan</p>
                 </div>
-                <button type="button" @click="openAdd = true"
+                <button type="button" @click="photoFileName = ''; photoFileSize = ''; openAdd = true;"
                         class="h-10 px-3.5 rounded-2xl bg-white text-[#009846] text-xs font-extrabold flex items-center gap-1.5 shadow-sm active:scale-95">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Tambah</span>
@@ -22,21 +22,38 @@
         </section>
 
         <!-- FILTERS -->
-        <form method="GET" action="{{ route('classroom-journals.index') }}" class="grid grid-cols-3 gap-2">
-            <select name="classroom_id" onchange="this.form.submit()" class="col-span-2 h-11 px-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold text-slate-800 dark:text-white">
-                <option value="all" @selected($isAllClassrooms)>Semua Kelompok</option>
-                @foreach($classrooms as $cls)
-                    <option value="{{ $cls->id }}" @selected($selectedClassroomId == $cls->id)>{{ $cls->name }}</option>
-                @endforeach
-            </select>
-            <select name="month" onchange="this.form.submit()" class="h-11 px-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold text-slate-800 dark:text-white">
-                @foreach($monthNames as $mNum => $mName)
-                    <option value="{{ $mNum }}" @selected((int)$selectedMonth === (int)$mNum)>{{ $mName }}</option>
-                @endforeach
-            </select>
-        </form>
+        @php
+            \Carbon\Carbon::setLocale('id');
+            $cjCur = \Carbon\Carbon::createFromDate((int) $selectedYear, (int) $selectedMonth, 1);
+            $cjPrev = $cjCur->copy()->subMonth();
+            $cjNext = $cjCur->copy()->addMonth();
+            $cjBase = array_filter(['classroom_id' => $selectedClassroomId], fn ($v) => $v !== null && $v !== '');
+        @endphp
+        <div class="space-y-2.5">
+            <div data-ajax-sync="stepper">
+            @include('mobile.partials.period-stepper', [
+                'label' => $cjCur->translatedFormat('F Y'),
+                'prevUrl' => route('classroom-journals.index', array_merge($cjBase, ['month' => $cjPrev->month, 'year' => $cjPrev->year])),
+                'nextUrl' => route('classroom-journals.index', array_merge($cjBase, ['month' => $cjNext->month, 'year' => $cjNext->year])),
+            ])
+            </div>
+
+            <form method="GET" action="{{ route('classroom-journals.index') }}">
+                <span data-ajax-sync="month-year-hidden">
+                    <input type="hidden" name="month" value="{{ $selectedMonth }}">
+                    <input type="hidden" name="year" value="{{ $selectedYear }}">
+                </span>
+                <select name="classroom_id" onchange="this.form.submit()" class="w-full h-11 px-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold text-slate-800 dark:text-white">
+                    <option value="all" @selected($isAllClassrooms)>Semua Kelompok</option>
+                    @foreach($classrooms as $cls)
+                        <option value="{{ $cls->id }}" @selected($selectedClassroomId == $cls->id)>{{ $cls->name }}</option>
+                    @endforeach
+                </select>
+            </form>
+        </div>
 
         <!-- JOURNAL LIST -->
+        <div data-ajax-results class="space-y-3">
         <div class="space-y-3">
             @forelse($journals as $j)
                 @php $att = method_exists($j, 'getAttendanceSummary') ? $j->getAttendanceSummary() : ($j->attendance_summary ?? null); @endphp
@@ -87,6 +104,7 @@
         @if(method_exists($journals, 'hasPages') && $journals->hasPages())
             <div class="pt-2">{{ $journals->links() }}</div>
         @endif
+        </div>
 
         <!-- BOTTOM SHEET ADD -->
         <div x-show="openAdd" x-cloak class="fixed inset-0 z-[80] flex items-end justify-center">
@@ -114,7 +132,25 @@
                     </div>
                     <input type="text" name="topic" placeholder="Tema / Topik Pembelajaran" class="w-full h-11 px-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs">
                     <textarea name="class_condition" rows="3" required placeholder="Catatan kegiatan & kondisi kelas hari ini..." class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs"></textarea>
-                    <input type="file" name="attachment_photo" accept="image/*" class="w-full text-xs text-slate-500">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-1.5">Foto Kegiatan (Opsional)</label>
+                        <label for="cjPhotoInput"
+                               :class="photoFileName ? 'border-[#009846]/50 bg-[#009846]/5 dark:bg-emerald-950/20' : 'border-slate-300 dark:border-zinc-700 bg-slate-50/80 dark:bg-zinc-950/60'"
+                               class="flex items-center gap-3 p-3.5 rounded-2xl border-2 border-dashed cursor-pointer active:scale-[0.99] transition">
+                            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                                  :class="photoFileName ? 'bg-[#009846] text-white' : 'bg-[#009846]/12 text-[#009846] dark:text-emerald-400'">
+                                <i data-lucide="camera" class="w-5 h-5"></i>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate" x-text="photoFileName || 'Ketuk untuk lampirkan foto kelas'"></p>
+                                <p class="text-[10px] text-slate-500 dark:text-zinc-400 mt-0.5 truncate" x-text="photoFileSize ? ('Ukuran: ' + photoFileSize) : 'Format JPG, PNG, atau WEBP'"></p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-[10px] font-bold text-slate-600 dark:text-zinc-300 shrink-0" x-text="photoFileName ? 'Ganti' : 'Pilih'"></span>
+                        </label>
+                        <input id="cjPhotoInput" type="file" name="attachment_photo" accept="image/*"
+                               @change="const f = $event.target.files?.[0]; photoFileName = f ? f.name : ''; photoFileSize = f ? (f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(2) + ' MB') : '';"
+                               class="sr-only">
+                    </div>
                     <div class="grid grid-cols-2 gap-2.5 pt-1">
                         <button type="button" @click="openAdd = false" class="h-11 rounded-2xl border border-slate-200 dark:border-zinc-700 text-xs font-bold">Batal</button>
                         <button type="submit" class="h-11 rounded-2xl bg-[#009846] text-white text-xs font-extrabold">Simpan Jurnal</button>

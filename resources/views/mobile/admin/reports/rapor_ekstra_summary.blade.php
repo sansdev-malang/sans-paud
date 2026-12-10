@@ -1,5 +1,5 @@
 <x-mobile-layout title="Rekap Rapor Ekstra" subtitle="Ekstrakurikuler & Nilai Vendor" :backUrl="route('mobile.menu')">
-    <div class="space-y-3.5" x-data="{
+    <div class="p-4 space-y-4" data-ajax-scope x-data="{
         statusFilter: 'ALL',
         q: '',
         previewUrl: null,
@@ -57,30 +57,32 @@
             </div>
 
             {{-- Semester Toggle --}}
-            <div class="grid grid-cols-2 gap-1.5">
+            <div data-ajax-sync="semester-tabs" class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-zinc-800 p-1 rounded-2xl">
                 @foreach($semesters as $sem)
                     <button type="button"
-                        onclick="document.getElementById('mHiddenExtraSemInput').value='{{ $sem['code'] }}'; document.getElementById('mExtraFilterForm').submit();"
-                        class="py-1.5 rounded-lg text-xs font-semibold cursor-pointer {{ $selectedSemester === $sem['code'] ? 'bg-[#009846] text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' }}">
+                        onclick="document.getElementById('mHiddenExtraSemInput').value='{{ $sem['code'] }}'; const f = document.getElementById('mExtraFilterForm'); f.requestSubmit ? f.requestSubmit() : f.submit();"
+                        class="py-2 rounded-xl text-xs cursor-pointer transition {{ $selectedSemester === $sem['code'] ? 'bg-white dark:bg-zinc-900 text-[#009846] dark:text-emerald-400 font-extrabold shadow-2xs' : 'text-slate-600 dark:text-zinc-300 font-semibold' }}">
                         {{ $sem['name'] }}
                     </button>
                 @endforeach
             </div>
 
             {{-- Export / Print --}}
-            <div class="grid grid-cols-2 gap-2">
+            <div data-ajax-sync="actions" class="grid grid-cols-2 gap-2">
                 <a href="{{ $exportLegerUrl }}" target="_blank"
-                    class="h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+                    class="h-10 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
                     <i data-lucide="download" class="w-3.5 h-3.5 text-[#009846]"></i>
                     <span>Leger Excel</span>
                 </a>
                 <a href="{{ $printClassroomUrl }}" target="_blank"
-                    class="h-9 rounded-xl bg-[#009846] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 {{ count($items) === 0 ? 'pointer-events-none opacity-50' : '' }}">
+                    class="h-10 rounded-2xl bg-[#009846] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 {{ count($items) === 0 ? 'pointer-events-none opacity-50' : '' }}">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                     <span>Cetak Rombel</span>
                 </a>
             </div>
         </form>
+
+        <div data-ajax-results class="space-y-3">
 
         {{-- Progress Banner --}}
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 space-y-2 shadow-xs">
@@ -117,9 +119,9 @@
 
         {{-- Search --}}
         <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input x-model="q" type="text" placeholder="Cari murid, NIS, atau kegiatan..."
-                class="w-full h-10 pl-9 pr-3 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input x-model="q" type="search" placeholder="Cari murid, NIS, atau kegiatan..."
+                class="w-full h-11 pl-10 pr-3.5 text-xs font-medium rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#009846] focus:ring-2 focus:ring-[#009846]/15">
         </div>
 
         {{-- Items List --}}
@@ -176,6 +178,7 @@
                     Tidak ada data rapor ekstrakurikuler pada filter ini.
                 </div>
             @endforelse
+        </div>
         </div>
 
         {{-- PDF Preview Modal --}}

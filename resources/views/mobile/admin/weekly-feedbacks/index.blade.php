@@ -1,8 +1,8 @@
 <x-mobile-layout :title="'Feedback Mingguan'" :subtitle="($selectedClassroom?->name ?? 'Kelompok') . ' • ' . $weekLabel">
-    <div class="p-4 space-y-4" x-data="{ formModal: false, replyModal: false, activeStudentId: '', activeStudentName: '', highlights: '', narrative: '', suggestion: '', replyId: '', replyText: '' }">
+    <div class="p-4 space-y-4" data-ajax-scope x-data="{ formModal: false, replyModal: false, activeStudentId: '', activeStudentName: '', highlights: '', narrative: '', suggestion: '', replyId: '', replyText: '' }">
 
         <!-- STATS HERO + WEEK SWITCHER -->
-        <section class="rounded-3xl bg-gradient-to-br from-[#009846] via-emerald-600 to-teal-700 text-white p-4 shadow-lg shadow-[#009846]/20 space-y-3">
+        <section data-ajax-links data-ajax-sync="hero" class="rounded-3xl bg-gradient-to-br from-[#009846] via-emerald-600 to-teal-700 text-white p-4 shadow-lg shadow-[#009846]/20 space-y-3">
             <div class="flex items-center justify-between gap-2">
                 <a href="{{ route('weekly-feedbacks.index', ['classroom_id' => $selectedClassroom?->id, 'week_start' => $prevWeek]) }}"
                    class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></a>
@@ -22,17 +22,27 @@
         </section>
 
         <!-- CLASSROOM & SEARCH FILTER -->
-        <form method="GET" action="{{ route('weekly-feedbacks.index') }}" class="grid grid-cols-2 gap-2">
-            <input type="hidden" name="week_start" value="{{ $weekStart->toDateString() }}">
-            <select name="classroom_id" onchange="this.form.submit()" class="h-11 px-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold">
+        <form method="GET" action="{{ route('weekly-feedbacks.index') }}" class="space-y-2">
+            <span data-ajax-sync="week-hidden">
+                <input type="hidden" name="week_start" value="{{ $weekStart->toDateString() }}">
+            </span>
+            <select name="classroom_id" onchange="this.form.submit()" class="w-full h-11 px-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-bold">
                 @foreach($classrooms as $cls)
                     <option value="{{ $cls->id }}" @selected($selectedClassroom?->id == $cls->id)>{{ $cls->name }}</option>
                 @endforeach
             </select>
-            <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama siswa..." class="h-11 px-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs">
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1 min-w-0">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari nama siswa..."
+                           class="w-full h-11 pl-10 pr-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:border-[#009846] focus:ring-2 focus:ring-[#009846]/15">
+                </div>
+                <button type="submit" class="h-11 px-4 rounded-2xl bg-[#009846] hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0 active:scale-95 transition">Cari</button>
+            </div>
         </form>
 
         <!-- STUDENT LIST -->
+        <div data-ajax-results class="space-y-3">
         <div class="space-y-3">
             @forelse($students as $st)
                 @php $fb = $feedbacksByStudent->get($st->id); @endphp
@@ -85,6 +95,7 @@
                     Belum ada data siswa di kelompok ini.
                 </div>
             @endforelse
+        </div>
         </div>
 
         <!-- BOTTOM SHEET CATATAN GURU -->

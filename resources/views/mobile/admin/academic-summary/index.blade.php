@@ -1,12 +1,12 @@
 <x-mobile-layout title="Rekapitulasi Rombel" subtitle="Distribusi Murid & Formasi Guru" :backUrl="route('mobile.menu')">
-    <div class="space-y-3.5" x-data="{ activeTab: 'rekap', jenjangId: {{ (int) ($selectedJenjangId ?: 0) }}, detailLevel: null }">
+    <div class="p-4 space-y-4" data-ajax-scope x-data="{ activeTab: 'rekap', jenjangId: {{ (int) ($selectedJenjangId ?: 0) }}, detailLevel: null }">
 
-        {{-- Year Filter & Export Sheet Trigger --}}
-        <div class="flex items-center gap-2">
-            <form action="{{ route('academic-summary.index') }}" method="GET" class="flex-1 min-w-0">
+        {{-- Year Filter & Export Actions --}}
+        <div class="space-y-2">
+            <form action="{{ route('academic-summary.index') }}" method="GET">
                 <input type="hidden" name="jenjang_id" :value="jenjangId">
                 <select name="academic_year_id" onchange="this.form.submit()"
-                    class="w-full h-10 px-3 text-xs font-bold rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100">
+                    class="w-full h-11 px-3.5 text-xs font-bold rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-800 dark:text-slate-100">
                     @foreach($academicYears as $ay)
                         <option value="{{ $ay->id }}" {{ $selectedYearId == $ay->id ? 'selected' : '' }}>
                             TA {{ $ay->name }} {{ $ay->is_active ? '(Aktif)' : '' }}
@@ -14,20 +14,22 @@
                     @endforeach
                 </select>
             </form>
-            <a href="{{ route('academic-summary.print', ['academic_year_id' => $selectedYearId, 'jenjang_id' => $selectedJenjangId]) }}" target="_blank"
-                class="h-10 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
-                <i data-lucide="printer" class="w-4 h-4 text-[#009846]"></i>
-                <span>Cetak</span>
-            </a>
-            <a href="{{ route('academic-summary.export.excel', ['academic_year_id' => $selectedYearId, 'jenjang_id' => $selectedJenjangId]) }}"
-                class="h-10 px-3 rounded-xl bg-[#009846] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 shadow-sm">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                <span>Excel</span>
-            </a>
+            <div data-ajax-sync="actions" class="grid grid-cols-2 gap-2">
+                <a href="{{ route('academic-summary.print', ['academic_year_id' => $selectedYearId, 'jenjang_id' => $selectedJenjangId]) }}" target="_blank"
+                    class="h-10 px-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 transition">
+                    <i data-lucide="printer" class="w-4 h-4 text-[#009846]"></i>
+                    <span>Cetak PDF</span>
+                </a>
+                <a href="{{ route('academic-summary.export.excel', ['academic_year_id' => $selectedYearId, 'jenjang_id' => $selectedJenjangId]) }}"
+                    class="h-10 px-3 rounded-2xl bg-[#009846] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Export Excel</span>
+                </a>
+            </div>
         </div>
 
         {{-- Hero Summary --}}
-        <div class="bg-gradient-to-br from-[#009846] to-[#007a38] rounded-2xl p-4 text-white shadow-sm">
+        <div data-ajax-sync="hero" class="bg-gradient-to-br from-[#009846] to-[#007a38] rounded-3xl p-4 text-white shadow-sm">
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <p class="text-[11px] uppercase tracking-wider text-emerald-100 font-semibold">Total Peserta Didik</p>
@@ -57,6 +59,7 @@
         </div>
 
         {{-- Unassigned Alert --}}
+        <div data-ajax-sync="unassigned-alert">
         @if(!empty($unassignedStudents) && $unassignedTotal > 0)
             <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-start gap-2.5">
                 <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
@@ -66,6 +69,7 @@
                 </div>
             </div>
         @endif
+        </div>
 
         {{-- Mode Tabs --}}
         <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
@@ -98,6 +102,7 @@
         </div>
 
         {{-- Level & Classroom Cards --}}
+        <div data-ajax-results class="space-y-3">
         <div class="space-y-3">
             @forelse($levelReports as $lvl)
                 <div x-show="jenjangId == 0 || jenjangId == {{ $lvl['level']->jenjang_id ?: 0 }}"
@@ -200,5 +205,6 @@
                 </div>
             </div>
         @endif
+        </div>
     </div>
 </x-mobile-layout>
