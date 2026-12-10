@@ -287,7 +287,7 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Guru Pencatat</label>
-                        <select name="teacher_id" x-model="narrativeForm.teacher_id" class="w-full h-9.5 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+                        <select name="teacher_id" x-model="narrativeForm.teacher_id" data-searchable="true" data-search-placeholder="Ketik nama guru..." class="w-full h-9.5 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
                             <option value="">-- Otomatis Wali Kelas --</option>
                             @foreach($teachers as $t)
                                 <option value="{{ $t->id }}">{{ trim(($t->front_title ? $t->front_title . ' ' : '') . $t->name . ($t->back_title ? ', ' . $t->back_title : '')) }}</option>

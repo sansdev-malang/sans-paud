@@ -101,7 +101,7 @@
                             <option value="{{ $cls->id }}" @selected($selectedClassroomId == $cls->id)>{{ $cls->name }}</option>
                         @endforeach
                     </select>
-                    <select name="teacher_id" class="w-full h-11 px-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold">
+                    <select name="teacher_id" data-searchable="true" data-search-placeholder="Ketik nama guru..." class="w-full h-11 px-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold">
                         <option value="">-- Guru Pengisi (Default Wali) --</option>
                         @foreach($teachers as $t)
                             <option value="{{ $t->id }}" @selected(auth()->user()->employee_id == $t->id)>{{ $t->name }}</option>
@@ -137,7 +137,7 @@
                             <option value="{{ $cls->id }}">{{ $cls->name }}</option>
                         @endforeach
                     </select>
-                    <select name="teacher_id" x-model="editItem.teacher_id" class="w-full h-11 px-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold">
+                    <select name="teacher_id" x-model="editItem.teacher_id" data-searchable="true" data-search-placeholder="Ketik nama guru..." class="w-full h-11 px-3 rounded-2xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold">
                         @foreach($teachers as $t)
                             <option value="{{ $t->id }}">{{ $t->name }}</option>
                         @endforeach
