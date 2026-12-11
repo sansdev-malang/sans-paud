@@ -780,6 +780,7 @@
         @endif
         @include('partials.searchable-select')
         @include('partials.photo-popup')
+        @include('partials.evaluation-consent-modal')
         @include('partials.mobile-pwa-install', ['pwaFallbackName' => 'SAANS PAUD'])
     </body>
 </html>
