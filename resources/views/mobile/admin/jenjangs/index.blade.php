@@ -43,8 +43,8 @@
                 <p class="text-xl font-extrabold font-mono text-slate-900 dark:text-white">{{ $stats['total_jenjang'] }}</p>
             </div>
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
-                <p class="text-[10px] text-emerald-600 uppercase font-semibold">Jenjang Aktif</p>
-                <p class="text-xl font-extrabold font-mono text-[#009846]">{{ $stats['active_jenjang'] }}</p>
+                <p class="text-[10px] text-emerald-600 dark:text-emerald-400 uppercase font-semibold">Jenjang Aktif</p>
+                <p class="text-xl font-extrabold font-mono text-[#009846] dark:text-emerald-400">{{ $stats['active_jenjang'] }}</p>
             </div>
         </div>
 
@@ -68,7 +68,7 @@
                             <p class="text-[11px] text-slate-500 mt-0.5">{{ $j->description ?: 'Tanpa keterangan' }}</p>
                         </div>
                         <button type="button" @click="postAction('{{ route('jenjangs.toggle-status', $j->id) }}')"
-                            class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 cursor-pointer {{ $j->is_active ? 'bg-emerald-50 text-[#009846]' : 'bg-slate-100 text-slate-500' }}">
+                            class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 cursor-pointer {{ $j->is_active ? 'bg-emerald-50 dark:bg-emerald-950/50 text-[#009846] dark:text-emerald-400' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400' }}">
                             {{ $j->is_active ? 'Aktif' : 'Non-aktif' }}
                         </button>
                     </div>

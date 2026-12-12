@@ -135,15 +135,15 @@
                             <p class="text-[11px] text-slate-500 font-mono">NIS: {{ $item->nis }} &bull; {{ $item->classroom_name }}</p>
                         </div>
                         @if($item->is_robotic)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 {{ $item->pdf_path ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 {{ $item->pdf_path ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300' }}">
                                 {{ $item->pdf_path ? 'PDF Terunggah' : 'PDF Kosong' }}
                             </span>
                         @elseif($item->status === 'lengkap')
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 shrink-0">Lengkap</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 shrink-0">Lengkap</span>
                         @elseif($item->status === 'belum_lengkap')
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 shrink-0">Belum Lengkap</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 shrink-0">Belum Lengkap</span>
                         @else
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 shrink-0">Belum Diisi</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 shrink-0">Belum Diisi</span>
                         @endif
                     </div>
 
