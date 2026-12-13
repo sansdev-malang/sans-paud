@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sans-paud-v1796935848';
+const CACHE_NAME = 'sans-paud-v1796935849';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE_ASSETS = [
@@ -60,6 +60,7 @@ self.addEventListener('fetch', (event) => {
         url.pathname.endsWith('.pdf') ||
         url.pathname.endsWith('.xlsx') ||
         url.pathname.endsWith('.csv') ||
+        url.pathname === '/pwa-manifest' ||
         url.pathname === '/manifest.json' ||
         url.pathname.startsWith('/icons/')
     ) {
