@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sans-paud-v1796935846';
+const CACHE_NAME = 'sans-paud-v1796935847';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE_ASSETS = [
